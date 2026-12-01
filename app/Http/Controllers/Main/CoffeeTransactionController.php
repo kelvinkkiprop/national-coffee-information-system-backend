@@ -209,7 +209,9 @@ class CoffeeTransactionController extends Controller
         //     $query->where('id', $mCurrentUser->id);
         // })->orderBy('name', 'asc')->get();
         $stages = CoffeeTransactionStage::orderBy('id', 'asc')->get();
-        $users = User::orderBy('name', 'asc')->get();
+        $users = User::where('role_id',10)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+            $query->where('id', $mCurrentUser->id);
+        })->orderBy('name', 'asc')->get();
 
         $response = [
             'status' => 'success',

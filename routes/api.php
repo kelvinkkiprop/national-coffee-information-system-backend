@@ -86,6 +86,7 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::get('unpaginated-items-coffee-deliveries', [CoffeeDeliveryController::class, 'unpaginatedItems']);
 
     Route::get('filter-farmer-plots-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'filterFarmerPlots']);
+    Route::get('filter-farmers-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'filterFarmers']);
 });
 
 /*
@@ -214,6 +215,7 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::get('filter-wards/{id}', [UserController::class, 'filterWards']);
 
     Route::post('import-farmer-items-users', [UserController::class, 'importFarmerItems']);
+    Route::get('sync-users', [UserController::class, 'syncUserItems']);
 });
 
 

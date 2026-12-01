@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
 use App\Models\Main\CoffeePlot;
-use App\Models\Settings\CoffeeSpecies;
+use App\Models\Settings\CoffeeForm;
 
 class CoffeeDelivery extends Model
 {
@@ -39,15 +39,9 @@ class CoffeeDelivery extends Model
         'user_id',
         'farmer_id',
         'plot_id',
-        'cooperative_society_id',
-        'collection_centre_id',
-        'coffee_species_id',
-        'harvest_date',
-        'harvest_season',
+        'coffee_form_id',
         'delivery_date',
-        'number_of_bags',
         'quantity',
-        'price_per_kg',
 
         'lot_id',
         'recorded_by',
@@ -73,10 +67,10 @@ class CoffeeDelivery extends Model
     }
 
     /**
-     * coffeeSpecies
+     * coffeeForm
      */
-    public function coffeeSpecies(){
-        return $this->hasOne(CoffeeSpecies::class, 'id', 'coffee_species_id');
+    public function coffeeForm(){
+        return $this->hasOne(CoffeeForm::class, 'id', 'coffee_form_id');
     }
 
     /**

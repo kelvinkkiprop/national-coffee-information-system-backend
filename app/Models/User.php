@@ -90,6 +90,7 @@ class User extends Authenticatable
         'plot_number',
         'gender_id',
 
+        'grower_id',
         'grower_type_id',
         'dealership_id',
         'dealership_registration_status_id',
@@ -99,7 +100,8 @@ class User extends Authenticatable
         'sub_county_name',
         'ward_name',
         'society_name',
-        'factory',
+        'factory_id',
+        'factory_name',
         'grower_code',
         'estate_name',
         'estate_code',
@@ -155,6 +157,20 @@ class User extends Authenticatable
      */
     public function growerType(){
         return $this->hasOne(GrowerType::class, 'id', 'grower_type_id');
+    }
+
+    /**
+     * grower
+     */
+    public function grower(){
+        return $this->hasOne(User::class, 'id', 'grower_id');
+    }
+
+    /**
+     * farmers
+     */
+    public function farmers(){
+        return $this->hasMany(User::class, 'grower_id', 'id');
     }
 
     /**

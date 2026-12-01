@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 // Add
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\User;
 use App\Models\Main\CoffeePlot;
@@ -71,7 +72,7 @@ class CoffeePlotController extends Controller
      */
     public function show(string $id)
     {
-        return CoffeePlot::with('farmer')->find($id);
+        return CoffeePlot::with(['farmer','riskLevel'])->find($id);
     }
 
     /**
@@ -151,7 +152,6 @@ class CoffeePlotController extends Controller
             $query->where('size','LIKE','%'.$term.'%');
             $query->orWhere('tree_count','LIKE','%'.$term.'%');
             $query->orWhere('object_id','LIKE','%'.$term.'%');
-            $query->orWhere('farm_id','LIKE','%'.$term.'%');
             $query->orWhereHas('farmer', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
@@ -175,7 +175,7 @@ class CoffeePlotController extends Controller
     public function unpaginatedItems()
     {
         // $coffee_plots = CoffeePlot::orderBy('id', 'asc')->limit(2)->get();
-        $coffee_plots = CoffeePlot::with(['coffeeSpecies'])->get();
+        $coffee_plots = CoffeePlot::with(['farmer','riskLevel','coffeeSpecies'])->get();
         $users = User::orderBy('name', 'asc')->get();
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $counties = County::orderBy('id', 'asc')->get();
@@ -235,13 +235,14 @@ class CoffeePlotController extends Controller
         // CoffeePlot::where('data_source_id', $mDataSourceId)->where('greater_than_4ha',$mCategoryId)->delete();
         $base_url = config('app.ARC_GIS.base_url');
         $url=null;
+        $batchSize = 2000;
+        $lastObjectId = 0;
         if($mDataSourceId==1){//GPS Surveys
             if($mCategoryId==1){//GreaterThan4ha
                 $url=$base_url."/server/rest/services/Kenya_Coffee_Geospatial_Data_Map/MapServer/4/query"; //LessThan4H
             }else{//LessThan4ha
                 $url=$base_url."/server/rest/services/Kenya_Coffee_Geospatial_Data_Map/MapServer/5/query"; //GreaterThan4H
             }
-
         }elseif($mDataSourceId==2){//Remote Sensing
             if($mCategoryId==1){
                 $url=$base_url."/server/rest/services/Kenya_Coffee_Geospatial_Data_Map/MapServer/9/query"; //Geodatabase
@@ -256,28 +257,79 @@ class CoffeePlotController extends Controller
             return response($response, 201);
         }
 
-        // Get
-        $response = Http::withOptions([
-            'verify' => false,
-        ])->accept('application/json')->get($url, [
-            'where'    => 'OBJECTID>0',
-            'f'        => 'json',
-            'outFields'=> '*',
-            'token'    => $mToken,
-        ]);
-        // return $response;
-        $mData = $response->json();
-        $mFeatures=$mData['features'];
+        // // Get
+        // $response = Http::withOptions([
+        //     'verify' => false,
+        // ])->accept('application/json')->get($url, [
+        //     'where'    => 'OBJECTID>0',
+        //     'f'        => 'json',
+        //     'outFields'=> '*',
+        //     'resultRecordCount' => $batchSize,
+        //     'token'    => $mToken,
+        //     'orderByFields' => 'OBJECTID ASC',
+        // ]);
+        // // return $response;
+        // $mData = $response->json();
+        // $mFeatures=$mData['features'];
+
+
+        // PaginationLoop
+        $mAllFeatures = [];
+        do {
+            $params = [
+                'where' => "OBJECTID > {$lastObjectId}",
+                'outFields' => '*',
+                'returnGeometry' => 'true',
+                'f' => 'json',
+                'token' => $mToken,
+                'resultRecordCount' => $batchSize,
+                'orderByFields' => 'OBJECTID ASC',
+            ];
+            $response = Http::timeout(300)->retry(3, 2000)->get($url, $params);
+            $response->throw();
+            $data = $response->json();
+            // Check ArcGIS errors
+            if(isset($data['error'])){
+                throw new \Exception($data['error']['message'] ?? 'ArcGIS API request failed');
+            }
+            $features = $data['features'] ?? [];
+            if (empty($features)) {
+                break;
+            }
+            foreach ($features as $feature) {
+                $mAllFeatures[] = $feature;
+                $objectId = $feature['attributes']['OBJECTID'] ?? null;
+                if ($objectId !== null) {
+                    $lastObjectId = max($lastObjectId, (int) $objectId);
+                }
+            }
+            Log::info('Coffee GIS import progress', [
+                'total_fetched' => count($mAllFeatures),
+                'last_object_id' => $lastObjectId,
+                'exceeded_transfer_limit' => $data['exceededTransferLimit'] ?? false,
+            ]);
+            // Stop if the server confirms that there are no more records.
+            if (empty($data['exceededTransferLimit']) && count($features) < $batchSize) {
+                break;
+            }
+        } while (true);
+        // All features retrieved
+        // return $mAllFeatures;
+
         $mRows=[];
         $mRandomPassword = Hash::make('NCIS@123');
-        foreach($mFeatures as $mFeature) {
+        foreach($mAllFeatures as $mFeature) {
             $mAttributes = $mFeature['attributes'];
-            $farmerId = $mAttributes['uuid'];
-            $mGeometry   = $mFeature['geometry'];
+            // $mGeometry   = $mFeature['geometry'];
             // return $mGeometry['rings'][0];
             // $mRings = $mGeometry['rings'][0];
-            $objectId = $mAttributes['OBJECTID'];
+            $mGeometry = $mFeature['geometry'] ?? null;
+            // Skip if geometry is missing or null
+            if(empty($mGeometry)) {
+                continue;
+            }
 
+            $objectId = $mAttributes['OBJECTID'];
             $mGeoJsonGeometry = null;
             if(isset($mGeometry['rings'])) {
                 // Polygon
@@ -300,177 +352,118 @@ class CoffeePlotController extends Controller
             }
 
             $mRows[] = [
-                'farmer_id' => $farmerId,
-                'object_id' => $mAttributes['OBJECTID'],//GIS
-                'farm_id' => $mAttributes['fid'],//GIS
-                'size' => $mAttributes['area_ha'],
-                'tree_count' => $mAttributes['TreeCount'],
-                // 'latitude' => $mAttributes['latitude'] ?? null,
-                // 'longitude' => $mAttributes['longitude'] ?? null,
+                // Common
+                'object_id' => $mAttributes['OBJECTID'],
+                'farm_id' => $mAttributes['fid'],
                 'data_source_id' => $mDataSourceId,
                 'risk_level_id' => $mAttributes['risk_score'] ?? 1,
                 'geo_json_geometry' => json_encode($mGeoJsonGeometry),
+                // 'latitude' => $mAttributes['latitude'] ?? null,
+                // 'longitude' => $mAttributes['longitude'] ?? null,
+                //Other
+                'farmer_id' => $mAttributes['uuid'] ?? null,
+                'size' => $mAttributes['area_ha'] ??  null,
+                'tree_count' => $mAttributes['TreeCount'] ??  null,
+                'county_name' => $mDataSourceId==1 ? ($mAttributes['County'] ?? null) : ($mAttributes['county'] ?? null),
+                'sub_county_name' => $mAttributes['Subcounty'] ?? null,
+                'ward_name' => $mAttributes['Ward'] ?? null,
+                'grower_type' => $mDataSourceId==1 ? ($mAttributes['GrowerType'] ?? null) : ($mAttributes['grower_typ'] ?? null),
+                'farmer_name' => $mDataSourceId==1 ? ($mAttributes['FarmerName'] ?? null) : ($mAttributes['grower_nam'] ?? null),
+                'farmer_id_number' => $mAttributes['FarmerIdNumber'] ?? null,
+                'farmer_phone_number' => $mAttributes['FarmerPhoneNumber'] ?? null,
+                'farmer_gender' => $mAttributes['FarmerGender'] ?? null,
+                'society_name' => $mDataSourceId==1 ? ($mAttributes['SocietyName'] ?? null) : ($mAttributes['near_soc'] ?? null),
+                'factory_name' => $mAttributes['Factory'] ?? null,
+                'grower_code' => $mDataSourceId==1 ? ($mAttributes['GrowerCode'] ?? null) : ($mAttributes['grower_cod'] ?? null),
 
-                // Farmer
-                'county_name' => $mAttributes['County'],
-                'sub_county_name' => $mAttributes['Subcounty'],
-                'ward_name' => $mAttributes['Ward'],
-                'grower_type' => $mAttributes['GrowerType'],
-                'farmer_name' => $mAttributes['FarmerName'],
-                'farmer_id_number' => $mAttributes['FarmerIdNumber'],
-                'farmer_phone_number' => $mAttributes['FarmerPhoneNumber'],
-                'farmer_gender' => $mAttributes['FarmerGender'],
-                'society_name' => $mAttributes['SocietyName'],
-                'factory' => $mAttributes['Factory'],
-                'grower_code' => $mAttributes['GrowerCode'],
-                'estate_name' => $mAttributes['EstateName'],
-                'estate_code' => $mAttributes['EstateCode'],
+                'estate_name' => $mAttributes['EstateName'] ?? null,
+                'estate_code' => $mAttributes['EstateCode'] ?? null,
             ];
         }
 
         if(!empty($mRows)){
-            // // Atomic_UPSERT_prevents_duplicates_and_race_conditions
-            // CoffeePlot::upsert($mRows,  ['farmer_id','data_source_id','object_id'], [
-            //     // 'farmer_id',
-            //     // 'object_id',
-            //     'farm_id',
-            //     'size',
-            //     'tree_count',
-            //     // 'data_source_id',
-            //     // 'latitude',
-            //     // 'longitude',
-            //     'risk_level_id',
-            //     'geo_json_geometry',
-            // ]);
-
             foreach($mRows as $mRow){
-                // Plot
-                $item = CoffeePlot::updateOrCreate([
-                    'farmer_id' => $mRow['farmer_id'],
-                    'data_source_id' => $mRow['data_source_id'],
-                    'object_id' => $mRow['object_id'],
-                ],[
-                    'farm_id' => $mRow['farm_id'],
-                    'size' => $mRow['size'],
-                    'tree_count' => $mRow['tree_count'],
-                    'risk_level_id' => $mRow['risk_level_id'],
-                    'geo_json_geometry' => $mRow['geo_json_geometry'],
-                ]);
-
                 // Farmer
-                $mEmail=$mRow['farmer_id'].'@email.com';
-                $item = User::updateOrCreate([
-                    'id' => $mRow['farmer_id'],
-                    // 'id_number' => $mRow['farmer_id_number'],
-                    // 'email' => $mEmail,
-                ],[
-                    'id' => $mRow['farmer_id'],
-                    'id_number' => $mRow['farmer_id_number'],
-                    'name' => $mRow['farmer_name'],
-                    'phone' => $mRow['farmer_phone_number'],
-                    'gender_id' => $mRow['farmer_gender']==='Male' ? 1 : 2,
-                    'email' => $mEmail,
-                    'role_id' => 11,
-                    'password' => $mRandomPassword,
+                $mFarmer=null;
+                if($mDataSourceId==1){//GPS_Surveys
+                    // $mEmail=$mRow['farmer_id'].'@email.com';
+                    // $mEmail=$mRow['farmer_id_number'].'@email.com';
+                    // Check_if_ID_number_is_taken
+                    $mIdNumber = trim($mRow['farmer_id_number'] ?? '');
+                    $mDuplicateIdNumber = !empty($mIdNumber) && User::where('id_number', $mIdNumber)->where('id', '!=', $mRow['farmer_id'])->exists();
+                    $mEmailPrefix = (empty($mIdNumber) || $mDuplicateIdNumber) ? $mRow['farmer_id'] : $mIdNumber;
+                    $mEmail = $mEmailPrefix.'@email.com';
+                    $mDuplicateEmail = User::where('email', $mEmail)->where('id', '!=', $mRow['farmer_id'])->exists();
+                    if($mDuplicateEmail) {
+                        $mEmail = $mRow['farmer_id'].'@email.com';
+                    }
+                    $mFarmer = User::updateOrCreate([
+                        'id' => $mRow['farmer_id'],
+                        // 'id_number' => $mRow['farmer_id_number'],
+                        // 'email' => $mEmail,
+                    ],[
+                        'id' => $mRow['farmer_id'],
+                        'id_number' => $mRow['farmer_id_number'],
+                        'name' => $mRow['farmer_name'],
+                        'phone' => $mRow['farmer_phone_number'],
+                        'gender_id' => $mRow['farmer_gender']==='Male' ? 1 : 2,
+                        'email' => $mEmail,
+                        'role_id' => 11,
+                        'password' => $mRandomPassword,
 
-                    // Also
-                    'country_id' => 110, //Kenya
-                    'county_name' => $mRow['county_name'],
-                    'sub_county_name' => $mRow['sub_county_name'],
-                    'ward_name' => $mRow['ward_name'],
-                    'grower_type_id' => $mRow['grower_type']==='Society' ? 1 : 2,
-                    'society_name' => $mRow['society_name'],
-                    'factory' => $mRow['factory'],
-                    'grower_code' => $mRow['grower_code'],
-                    'estate_name' => $mRow['estate_name'],
-                    'estate_code' => $mRow['estate_code'],
-                ]);
+                        // Also
+                        'country_id' => 110, //Kenya
+                        'county_name' => $mRow['county_name'],
+                        'sub_county_name' => $mRow['sub_county_name'],
+                        'ward_name' => $mRow['ward_name'],
+                        'grower_type_id' => $mRow['grower_type']==='Society' ? 1 : 2,
+                        'society_name' => $mRow['society_name'],
+                        'factory_name' => $mRow['factory_name'],
+                        'grower_code' => $mRow['grower_code'],
+                        'estate_name' => $mRow['estate_name'],
+                        'estate_code' => $mRow['estate_code'],
+                    ]);
+                }else{//Remote_Sensing
+                    $mEmail=$mRow['farmer_name'].'@email.com';
+                    $mFarmer = User::updateOrCreate([
+                        'email' => $mEmail,
+                    ],[
+                        'name' => $mRow['farmer_name'],
+                        'email' => $mEmail,
+                        'role_id' => 11,
+                        'password' => $mRandomPassword,
+
+                        // Also
+                        'country_id' => 110, //Kenya
+                        'county_name' => $mRow['county_name'],
+                        'sub_county_name' => $mRow['sub_county_name'],
+                        'ward_name' => $mRow['ward_name'],
+                        'grower_type_id' => $mRow['grower_type']==='Society' ? 1 : 2,
+                        'society_name' => $mRow['society_name'],
+                        'factory' => $mRow['factory'],
+                        'grower_code' => $mRow['grower_code'],
+                        'estate_name' => $mRow['estate_name'],
+                        'estate_code' => $mRow['estate_code'],
+                    ]);
+                }
+
+                if($mFarmer!=null){
+                    // Plot
+                    $item = CoffeePlot::updateOrCreate([
+                        // 'farmer_id' => $mRow['farmer_id'],
+                        'farmer_id' => $mFarmer->id,
+                        'data_source_id' => $mRow['data_source_id'],
+                        'object_id' => $mRow['object_id'],
+                    ],[
+                        'farm_id' => $mRow['farm_id'],
+                        'size' => $mRow['size'],
+                        'tree_count' => $mRow['tree_count'],
+                        'risk_level_id' => $mRow['risk_level_id'],
+                        'geo_json_geometry' => $mRow['geo_json_geometry'],
+                    ]);
+                }
             }
         }
-
-        // if(!empty($mRows)){
-        //     $mPlots = [];
-        //     $mUsers = [];
-        //     $mNow = now();
-        //     foreach ($mRows as $mRow) {
-        //         // PreparePlot
-        //         $mPlots[] = [
-        //             'farmer_id'       => $mRow['farmer_id'],
-        //             'data_source_id'  => $mRow['data_source_id'],
-        //             'object_id'       => $mRow['object_id'],
-        //             'farm_id'         => $mRow['farm_id'],
-        //             'size'             => $mRow['size'],
-        //             'tree_count'       => $mRow['tree_count'],
-        //             'risk_level_id'    => $mRow['risk_level_id'],
-        //             'geo_json_geometry'=> $mRow['geo_json_geometry'],
-        //             'created_at'       => $mNow,
-        //             'updated_at'       => $mNow,
-        //         ];
-        //         // PrepareFarmer
-        //         $mUsers[] = [
-        //             'id'                => $mRow['farmer_id'],
-        //             'id_number'          => $mRow['farmer_id_number'],
-        //             'name'               => $mRow['farmer_name'],
-        //             'phone'               => $mRow['farmer_phone_number'],
-        //             'gender_id'           => $mRow['farmer_gender'] === 'Male' ? 1 : 2,
-        //             'email'                => $mRow['farmer_id'] . '@email.com',
-        //             'role_id'              => 11,
-        //             // Other
-        //             'password'              => $mRandomPassword,
-        //             'country_id'           => 110,
-        //             'county_name'          => $mRow['county_name'],
-        //             'sub_county_name'     => $mRow['sub_county_name'],
-        //             'ward_name'            => $mRow['ward_name'],
-        //             'grower_type_id'      => $mRow['grower_type'] === 'Society' ? 1 : 2,
-        //             'society_name'         => $mRow['society_name'],
-        //             'factory'              => $mRow['factory'],
-        //             'grower_code'          => $mRow['grower_code'],
-        //             'estate_name'           => $mRow['estate_name'],
-        //             'estate_code'           => $mRow['estate_code'],
-        //             'created_at'           => $mNow,
-        //             'updated_at'           => $mNow,
-        //         ];
-        //     }
-
-        //     // Bulk upsert plots
-        //     CoffeePlot::upsert(
-        //         $mPlots,
-        //         ['farmer_id', 'data_source_id', 'object_id'],
-        //         [
-        //             'farm_id',
-        //             'size',
-        //             'tree_count',
-        //             'risk_level_id',
-        //             'geo_json_geometry',
-        //             'updated_at',
-        //         ]
-        //     );
-
-        //     // Bulk upsert farmers
-        //     User::upsert(
-        //         $mUsers,
-        //         ['id'],
-        //         [
-        //             'id_number',
-        //             'name',
-        //             'phone',
-        //             'gender_id',
-        //             'email',
-        //             'role_id',
-        //             'country_id',
-        //             'county_name',
-        //             'sub_county_name',
-        //             'ward_name',
-        //             'grower_type_id',
-        //             'society_name',
-        //             'factory',
-        //             'grower_code',
-        //             'estate_name',
-        //             'estate_code',
-        //             'updated_at',
-        //         ]
-        //     );
-        // }
 
         $response = [
             'status' => 'success',

@@ -31,7 +31,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        return User::with(['role','growerType','status'])->orderBy('created_at', 'desc')->paginate(10);
+        return User::with(['role','growerType','grower','farmers','status'])->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -187,10 +187,11 @@ class UserController extends Controller
         ]);
 
         $term = $fields['search_term'];
-        $items = User::with(['role','growerType','status'])->where(function($query) use($term){
+        $items = User::with(['role','growerType','grower','farmers','status'])->where(function($query) use($term){
             $query->where('name','LIKE','%'.$term.'%');
             $query->orWhere('id_number','LIKE','%'.$term.'%');
             $query->orWhere('email','LIKE','%'.$term.'%');
+            $query->orWhere('factory_name','LIKE','%'.$term.'%');
             $query->orWhereHas('role', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
@@ -369,6 +370,76 @@ class UserController extends Controller
     public function filterWards($sub_county_id)
     {
         return Ward::where('sub_county_id', $sub_county_id)->orderBy('name', 'asc')->get();
+    }
+
+
+
+
+    /**
+     * syncUserItems
+     */
+    public function syncUserItems()
+    {
+        $items = User::where('role_id', 11)->get();//Farmers
+        // return $items;
+        $mRandomPassword = Hash::make('NCIS@123');
+        foreach($items as $item){
+            $mName=$item->grower_type_id==1 ? $item->society_name : $item->estate_name;
+            $mEmail = Str::slug($mName, '_').'@email.com';
+            $mDealer = User::updateOrCreate([
+                'email' => $mEmail,
+            ],[
+                'name' => $mName,
+                'email' => $mEmail,
+                'role_id' => 10,
+                'password' => $mRandomPassword,
+
+                // Also
+                'country_id' => 110, //Kenya
+                'county_name' => $item->county_name,
+                'sub_county_name' => $item->sub_county_name,
+                'ward_name' => $item->ward_name,
+                'grower_type_id' => $item->grower_type_id==1 ? 1 : 2,
+                // 'society_name' => $item->society_name,
+                'factory' => $item->factory_name,
+                // 'grower_code' => $mRow['grower_code'],
+                // 'estate_name' => $mRow['estate_name'],
+                // 'estate_code' => $mRow['estate_code'],
+            ]);
+            $mName=$item->factory_name ?? null;
+            $mFactory = null;
+            if($mName){
+                $mEmail = Str::slug($mName, '_').'@email.com';
+                $mFactory = User::updateOrCreate([
+                    'email' => $mEmail,
+                ],[
+                    'name' => $mName,
+                    'email' => $mEmail,
+                    'role_id' => 20,
+                    'password' => $mRandomPassword,
+                    // Also
+                    'country_id' => 110, //Kenya
+                    'county_name' => $item->county_name,
+                    'sub_county_name' => $item->sub_county_name,
+                    'ward_name' => $item->ward_name,
+                ]);
+            }
+
+            //UpdateFamerSociety/Estate
+            $item = User::updateOrCreate([
+                'id' => $item->id,
+            ],[
+                'grower_id' => $mDealer->id,
+                'factory_id' => $mFactory ?  $mFactory->id : null,
+            ]);
+        }
+
+        $response = [
+            'status' => 'success',
+            'message' => count($items).' users synchronized successfully',
+        ];
+        return response($response, 201);
+
     }
 
 }

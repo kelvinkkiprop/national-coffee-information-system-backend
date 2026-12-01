@@ -124,10 +124,6 @@ return new class extends Migration
             // $table->text('validation_warnings')->nullable();
 
 
-
-
-
-
             $table->timestamps();
             $table->softDeletes();
         });

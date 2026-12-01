@@ -18,15 +18,9 @@ return new class extends Migration
             $table->uuid('user_id')->nullable();
             $table->uuid('farmer_id')->nullable();
             $table->uuid('plot_id')->nullable();
-            $table->uuid('cooperative_society_id')->nullable();
-            $table->uuid('collection_centre_id')->nullable();
-            $table->uuid('coffee_species_id')->nullable();
-            $table->date('harvest_date')->nullable();
-            $table->string('harvest_season')->nullable();
+            $table->uuid('coffee_form_id')->nullable();
             $table->date('delivery_date')->nullable();
-            $table->integer('number_of_bags')->nullable();
             $table->decimal('quantity')->nullable();
-            $table->decimal('price_per_kg')->nullable();
 
             $table->uuid('lot_id')->nullable();
             $table->uuid('recorded_by')->nullable();

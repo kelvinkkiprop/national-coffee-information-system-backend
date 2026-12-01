@@ -38,6 +38,7 @@ class RoleSeeder extends Seeder
             ["id"=>17, "type_id"=>2, "name"=>"Ministry of Co-operative", "alias"=>null, "created_at"=>now()],
             ["id"=>18, "type_id"=>2, "name"=>"Importers", "alias"=>null, "created_at"=>now()],
             ["id"=>19, "type_id"=>2, "name"=>"EU Operator & Regulators", "alias"=>null, "created_at"=>now()],
+            ["id"=>20, "type_id"=>2, "name"=>"Factory", "alias"=>null, "created_at"=>now()],
 
         ];
         Role::insert($items);
