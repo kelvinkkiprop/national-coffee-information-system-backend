@@ -29,7 +29,7 @@ php artisan make:seeder LicenseIssuingBodySeeder
 php artisan make:seeder DealerRegistrationStatusSeeder
 php artisan make:seeder CommitteeSeeder
 php artisan make:seeder CoffeePlotSeeder
-php artisan make:seeder CoffeeTransactionStageSeeder
+php artisan make:seeder CoffeeOperationStageSeeder
 php artisan make:seeder GrowerTypeSeeder
 php artisan make:seeder PlotRiskLevelSeeder
 
@@ -45,12 +45,12 @@ php artisan make:controller Main/DealerRegistrationController --api --resource
 php artisan make:controller Main/CoffeePlotController --api --resource
 php artisan make:controller Main/CoffeeDeliveryController --api --resource
 php artisan make:controller Main/CoffeeTransactionController --api --resource
+php artisan make:controller Main/FarmerController --api --resource
 php artisan make:controller Settings/RoleController --api --resource
 php artisan make:controller Settings/CommitteeController --api --resource
 php artisan make:controller Settings/ProfileController --api --resource
 php artisan make:controller Others/ProcessPermitController
 php artisan make:controller Others/ProcessDealerRegistrationController
-
 
 5.Models
 php artisan make:model Main/License -m
@@ -62,9 +62,12 @@ php artisan make:model Main/Service -m
 php artisan make:model Main/Tariff -m
 php artisan make:model Main/CoffeePlot -m
 php artisan make:model Main/CoffeeDelivery -m
-php artisan make:model Main/CoffeeTransaction -m
-php artisan make:model Main/CoffeeLot -m
+php artisan make:model Main/CoffeeOperation -m
+php artisan make:model Main/CoffeeOperationPhase -m
+php artisan make:model Main/CoffeeBatch -m
 php artisan make:model Main/DealerRegistration -m
+php artisan make:model Main/Farmer -m
+php artisan make:model Main/Factory -m
 php artisan make:model Settings/Role -m
 php artisan make:model Settings/Committee -m
 php artisan make:model Settings/CommitteeMember -m
@@ -75,6 +78,9 @@ php artisan make:model Settings/CoffeeSpecies -m
 php artisan make:model Settings/LicenseType -m
 php artisan make:model Settings/LicenseCategory -m
 php artisan make:model Settings/IssuingBody -m
+php artisan make:model Settings/ParchmentType -m
+php artisan make:model Settings/MillingType -m
+php artisan make:model Settings/MillingGrade -m
 php artisan make:model Others/UserStatus -m
 php artisan make:model Others/RoleType -m
 php artisan make:model Others/Country -m
@@ -85,14 +91,12 @@ php artisan make:model Others/Constituency -m
 php artisan make:model Others/Ward -m
 php artisan make:model Others/LegalStatus -m
 php artisan make:model Others/GrowerType -m
-php artisan make:model Others/CoffeeTransactionStage -m
+php artisan make:model Others/CoffeeOperationStage -m
 php artisan make:model Others/PermitStatus -m
 php artisan make:model Others/LicenseStatus -m
 php artisan make:model Others/DealerRegistrationStatus -m
 php artisan make:model Others/PlotRiskLevel -m
-
-php artisan make:model FromParcelAllocation/Investor
-php artisan make:model FromParcelAllocation/ParcelLandUseGroup
+php artisan make:model Others/CoffeeProcessingSubType -m
 
 
 5. Migrate

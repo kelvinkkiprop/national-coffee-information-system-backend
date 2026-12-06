@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\User;
+use App\Models\Main\Farmer;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Others\PlotRiskLevel;
 
@@ -92,7 +92,7 @@ class CoffeePlot extends Model
      * farmer
      */
     public function farmer(){
-        return $this->hasOne(User::class, 'id', 'farmer_id');
+        return $this->hasOne(Farmer::class, 'id', 'farmer_id');
     }
 
     /**

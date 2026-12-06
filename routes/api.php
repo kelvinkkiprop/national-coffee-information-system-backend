@@ -12,7 +12,8 @@ use App\Http\Controllers\Main\LicenseController;
 use App\Http\Controllers\Main\DealerRegistrationController;
 use App\Http\Controllers\Main\CoffeePlotController;
 use App\Http\Controllers\Main\CoffeeDeliveryController;
-use App\Http\Controllers\Main\CoffeeTransactionController;
+use App\Http\Controllers\Main\CoffeeOperationController;
+use App\Http\Controllers\Main\FarmerController;
 // Settings
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\CommitteeController;
@@ -61,17 +62,20 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 
 /*
 |======================================================================
-| CoffeeTransactionController
+| CoffeeOperationController
 |======================================================================
 */
 Route::group(['middleware' => ['auth:sanctum']], function() {
-    Route::resource('coffee-transactions', CoffeeTransactionController::class);
-    Route::post('search-coffee-transactions', [CoffeeTransactionController::class, 'searchItems']);
-    Route::get('unpaginated-items-coffee-transactions', [CoffeeTransactionController::class, 'unpaginatedItems']);
+    Route::resource('coffee-operations', CoffeeOperationController::class);
+    Route::post('search-coffee-operations', [CoffeeOperationController::class, 'searchItems']);
+    Route::get('unpaginated-items-coffee-operations', [CoffeeOperationController::class, 'unpaginatedItems']);
+    
+    Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveries']);
+    Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypes']);
 
-    Route::get('filter-lots-and-deliveries-coffee-transactions/{id}', [CoffeeTransactionController::class, 'filterLotsAndDeliveries']);
+    Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processItem']);
 });
-Route::post('trace-coffee-transactions', [CoffeeTransactionController::class, 'traceItem']);
+Route::post('trace-coffee-operations', [CoffeeOperationController::class, 'traceItem']);
 
 
 
@@ -214,8 +218,21 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::get('filter-sub-counties/{id}', [UserController::class, 'filterSubCounties']);
     Route::get('filter-wards/{id}', [UserController::class, 'filterWards']);
 
-    Route::post('import-farmer-items-users', [UserController::class, 'importFarmerItems']);
-    Route::get('sync-users', [UserController::class, 'syncUserItems']);
+    Route::get('sync-farmer-related-dealers', [UserController::class, 'syncFarmerRelatedDealersItems']);
+});
+
+
+/*
+|======================================================================
+| FarmerController
+|======================================================================
+*/
+Route::group(['middleware' => ['auth:sanctum']], function() {
+    Route::resource('farmers', FarmerController::class);
+    Route::post('search-farmers', [FarmerController::class, 'searchItems']);
+    Route::get('unpaginated-items-farmers', [FarmerController::class, 'unpaginatedItems']);
+
+    Route::post('import-farmers-items', [FarmerController::class, 'importFarmerItems']);
 });
 
 

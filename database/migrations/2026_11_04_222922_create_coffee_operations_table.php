@@ -11,23 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('coffee_lots', function (Blueprint $table) {
+        Schema::create('coffee_operations', function (Blueprint $table) {
             // $table->id();
             $table->uuid('id')->primary();
             $table->uuid('user_id')->nullable();
-            $table->string('lot_number')->nullable();
-            $table->integer('stage_id')->nullable();
-            $table->uuid('transaction_id')->nullable();
-            $table->uuid('parent_lot_id')->nullable();
-            $table->string('grade')->nullable();
-            $table->decimal('quantity')->nullable();
+            $table->string('traceability_mark')->nullable();
+            $table->string('transaction_number')->unique();
+            $table->unsignedBigInteger('stage_id')->default(1);
+            $table->integer('coffee_form_id')->nullable();
+            $table->decimal('weight')->nullable();
+            // Others
+            $table->text('remarks')->nullable();
             $table->integer('status_id')->default(1);
 
             $table->timestamps();
             $table->softDeletes();
-
-            // Cascade
-            $table->foreign('transaction_id')->references('id')->on('coffee_transactions')->onDelete('cascade');
         });
     }
 
@@ -36,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('coffee_lots');
+        Schema::dropIfExists('coffee_operations');
     }
 };

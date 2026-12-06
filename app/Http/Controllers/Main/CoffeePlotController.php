@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\User;
+use App\Models\Main\Farmer;
 use App\Models\Main\CoffeePlot;
 use App\Models\Main\UserDealershipService;
 use App\Models\Settings\CoffeeSpecies;
@@ -316,8 +317,8 @@ class CoffeePlotController extends Controller
         // All features retrieved
         // return $mAllFeatures;
 
-        $mRows=[];
-        $mRandomPassword = Hash::make('NCIS@123');
+        $mRows = [];
+        // $mRandomPassword = Hash::make('NCIS@123');
         foreach($mAllFeatures as $mFeature) {
             $mAttributes = $mFeature['attributes'];
             // $mGeometry   = $mFeature['geometry'];
@@ -361,17 +362,17 @@ class CoffeePlotController extends Controller
                 // 'latitude' => $mAttributes['latitude'] ?? null,
                 // 'longitude' => $mAttributes['longitude'] ?? null,
                 //Other
-                'farmer_id' => $mAttributes['uuid'] ?? null,
+                'farmer_uuid' => $mAttributes['uuid'] ?? null,
                 'size' => $mAttributes['area_ha'] ??  null,
                 'tree_count' => $mAttributes['TreeCount'] ??  null,
                 'county_name' => $mDataSourceId==1 ? ($mAttributes['County'] ?? null) : ($mAttributes['county'] ?? null),
                 'sub_county_name' => $mAttributes['Subcounty'] ?? null,
                 'ward_name' => $mAttributes['Ward'] ?? null,
                 'grower_type' => $mDataSourceId==1 ? ($mAttributes['GrowerType'] ?? null) : ($mAttributes['grower_typ'] ?? null),
-                'farmer_name' => $mDataSourceId==1 ? ($mAttributes['FarmerName'] ?? null) : ($mAttributes['grower_nam'] ?? null),
-                'farmer_id_number' => $mAttributes['FarmerIdNumber'] ?? null,
-                'farmer_phone_number' => $mAttributes['FarmerPhoneNumber'] ?? null,
-                'farmer_gender' => $mAttributes['FarmerGender'] ?? null,
+                'name' => $mDataSourceId==1 ? ($mAttributes['FarmerName'] ?? null) : ($mAttributes['grower_nam'] ?? null),
+                'id_number' => $mAttributes['FarmerIdNumber'] ?? null,
+                'phone_number' => $mAttributes['FarmerPhoneNumber'] ?? null,
+                'gender' => $mAttributes['FarmerGender'] ?? null,
                 'society_name' => $mDataSourceId==1 ? ($mAttributes['SocietyName'] ?? null) : ($mAttributes['near_soc'] ?? null),
                 'factory_name' => $mAttributes['Factory'] ?? null,
                 'grower_code' => $mDataSourceId==1 ? ($mAttributes['GrowerCode'] ?? null) : ($mAttributes['grower_cod'] ?? null),
@@ -380,43 +381,45 @@ class CoffeePlotController extends Controller
                 'estate_code' => $mAttributes['EstateCode'] ?? null,
             ];
         }
+        // return $mRows;
+
+        // $mFarmerRows = collect($mRows)->map(fn ($row) => [
+        //     'id'          => $row['farmer_uuid'],
+        //     'name'        => $row['name'],
+        //     'phone_number'=> $row['phone_number'],
+        // ])->toArray();
+        // Farmer::upsert(
+        // $mFarmerRows,
+        //     ['id'],
+        //     ['name', 'phone_number', 'updated_at']
+        // );
+
+        // CoffeePlot::upsert(
+        //     $mRows,
+        //     ['id_number', 'data_source_id', 'object_id','geo_json_geometry'],
+        // );
+
 
         if(!empty($mRows)){
             foreach($mRows as $mRow){
                 // Farmer
                 $mFarmer=null;
                 if($mDataSourceId==1){//GPS_Surveys
-                    // $mEmail=$mRow['farmer_id'].'@email.com';
-                    // $mEmail=$mRow['farmer_id_number'].'@email.com';
                     // Check_if_ID_number_is_taken
-                    $mIdNumber = trim($mRow['farmer_id_number'] ?? '');
-                    $mDuplicateIdNumber = !empty($mIdNumber) && User::where('id_number', $mIdNumber)->where('id', '!=', $mRow['farmer_id'])->exists();
-                    $mEmailPrefix = (empty($mIdNumber) || $mDuplicateIdNumber) ? $mRow['farmer_id'] : $mIdNumber;
-                    $mEmail = $mEmailPrefix.'@email.com';
-                    $mDuplicateEmail = User::where('email', $mEmail)->where('id', '!=', $mRow['farmer_id'])->exists();
-                    if($mDuplicateEmail) {
-                        $mEmail = $mRow['farmer_id'].'@email.com';
-                    }
-                    $mFarmer = User::updateOrCreate([
-                        'id' => $mRow['farmer_id'],
-                        // 'id_number' => $mRow['farmer_id_number'],
-                        // 'email' => $mEmail,
+                    $mFarmer = Farmer::updateOrCreate([
+                        'id' => $mRow['farmer_uuid'],
                     ],[
-                        'id' => $mRow['farmer_id'],
-                        'id_number' => $mRow['farmer_id_number'],
-                        'name' => $mRow['farmer_name'],
-                        'phone' => $mRow['farmer_phone_number'],
-                        'gender_id' => $mRow['farmer_gender']==='Male' ? 1 : 2,
-                        'email' => $mEmail,
-                        'role_id' => 11,
-                        'password' => $mRandomPassword,
-
+                        'id' => $mRow['farmer_uuid'],
+                        'id_number' => $mRow['id_number'],
+                        'name' => Str::title($mRow['name']),
+                        'phone_number' => $mRow['phone_number'],
+                        'gender_id' => $mRow['gender']=='Male' ? 1 : 2,
                         // Also
                         'country_id' => 110, //Kenya
                         'county_name' => $mRow['county_name'],
                         'sub_county_name' => $mRow['sub_county_name'],
                         'ward_name' => $mRow['ward_name'],
-                        'grower_type_id' => $mRow['grower_type']==='Society' ? 1 : 2,
+                        'grower_type_id' => $mRow['grower_type']=='Society' ? 1 : 2,
                         'society_name' => $mRow['society_name'],
                         'factory_name' => $mRow['factory_name'],
                         'grower_code' => $mRow['grower_code'],
@@ -424,21 +427,16 @@ class CoffeePlotController extends Controller
                         'estate_code' => $mRow['estate_code'],
                     ]);
                 }else{//Remote_Sensing
-                    $mEmail=$mRow['farmer_name'].'@email.com';
-                    $mFarmer = User::updateOrCreate([
-                        'email' => $mEmail,
+                    $mFarmer = Farmer::updateOrCreate([
+                        'name' => $mRow['name'],
                     ],[
-                        'name' => $mRow['farmer_name'],
-                        'email' => $mEmail,
-                        'role_id' => 11,
-                        'password' => $mRandomPassword,
-
+                        'name' => $mRow['name'],
                         // Also
                         'country_id' => 110, //Kenya
                         'county_name' => $mRow['county_name'],
                         'sub_county_name' => $mRow['sub_county_name'],
                         'ward_name' => $mRow['ward_name'],
-                        'grower_type_id' => $mRow['grower_type']==='Society' ? 1 : 2,
+                        'grower_type_id' => $mRow['grower_type']=='Society' ? 1 : 2,
                         'society_name' => $mRow['society_name'],
                         'factory' => $mRow['factory'],
                         'grower_code' => $mRow['grower_code'],

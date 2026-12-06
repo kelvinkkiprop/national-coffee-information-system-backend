@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
-use App\Models\Others\CoffeeTransactionStage;
+use App\Models\Others\CoffeeOperationStage;
+use App\Models\Settings\CoffeeForm;
+use App\Models\Settings\MillingType;
+use App\Models\Settings\MillingGrade;
 
-class CoffeeTransaction extends Model
+class CoffeeOperation extends Model
 {
   use HasUuids, SoftDeletes;
 
@@ -33,19 +36,14 @@ class CoffeeTransaction extends Model
     protected $fillable = [
         'id',
         'user_id',
-        'buyer_id',
-        'buyer_name',
         'traceability_mark',
         'transaction_number',
+        'coffee_form_id',
         'stage_id',
-        'grade',
-        'quantity',
+        'weight',
 
-        'source',
-        'destination',
-        'shipment_ref',
-        'shipped_at',
         'remarks',
+        'status_id',
 
         'created_at',
         'updated_at',
@@ -63,16 +61,37 @@ class CoffeeTransaction extends Model
      * stage
      */
     public function stage(){
-        return $this->belongsTo(CoffeeTransactionStage::class, 'stage_id', 'id');
+        return $this->belongsTo(CoffeeOperationStage::class, 'stage_id', 'id');
     }
-
 
     /**
-     * lot
+     * batch
      */
-    public function lot(){
-        return $this->hasOne(CoffeeLot::class, 'transaction_id', 'id');
+    public function batch(){
+        return $this->hasOne(CoffeeBatch::class, 'operation_id', 'id');
     }
+
+    /**
+     * coffeeForm
+     */
+    public function coffeeForm(){
+        return $this->hasOne(CoffeeForm::class, 'id', 'coffee_form_id');
+    }
+
+    /**
+     * millingType
+     */
+    public function millingType(){
+        return $this->hasOne(MillingType::class, 'id', 'milling_type_id');
+    }
+
+    /**
+     * millingGrade
+     */
+    public function millingGrade(){
+        return $this->hasOne(MillingGrade::class, 'id', 'milling_grade_id');
+    }
+
 
 
 }

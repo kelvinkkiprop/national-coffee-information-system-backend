@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('coffee_transaction_stages', function (Blueprint $table) {
+        Schema::create('coffee_processing_sub_types', function (Blueprint $table) {
             $table->id();
+            $table->integer('type_id');
             $table->string('name');
             $table->string('alias')->nullable();
-            $table->string('abbreviation')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('coffee_transaction_stages');
+        Schema::dropIfExists('coffee_processing_sub_types');
     }
 };

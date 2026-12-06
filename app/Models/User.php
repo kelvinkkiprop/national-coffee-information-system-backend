@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
 // Add
 use App\Models\Main\UserDealershipService;
+use App\Models\Main\Farmer;
 use App\Models\Settings\Role;
 use App\Models\Settings\Profile;
 use App\Models\Settings\CommitteeMember;
@@ -170,7 +171,7 @@ class User extends Authenticatable
      * farmers
      */
     public function farmers(){
-        return $this->hasMany(User::class, 'grower_id', 'id');
+        return $this->hasMany(Farmer::class, 'grower_id', 'id');
     }
 
     /**

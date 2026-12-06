@@ -20,9 +20,9 @@ return new class extends Migration
             $table->uuid('plot_id')->nullable();
             $table->uuid('coffee_form_id')->nullable();
             $table->date('delivery_date')->nullable();
-            $table->decimal('quantity')->nullable();
+            $table->decimal('weight')->nullable();
 
-            $table->uuid('lot_id')->nullable();
+            $table->uuid('batch_id')->nullable();
             $table->uuid('recorded_by')->nullable();
             $table->integer('status_id')->default(1);
 

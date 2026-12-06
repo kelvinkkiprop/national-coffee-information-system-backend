@@ -8,9 +8,14 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Main\CoffeeDelivery;
 use App\Models\Main\CoffeePlot;
+use App\Models\Main\CoffeeBatch;
+use App\Models\Main\CoffeeOperation;
 use App\Models\Main\UserDealershipService;
+use App\Models\Main\Farmer;
+use App\Models\Others\CoffeeOperationStage;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
+use Log;
 
 class CoffeeDeliveryController extends Controller
 {
@@ -19,7 +24,7 @@ class CoffeeDeliveryController extends Controller
      */
     public function index()
     {
-        return CoffeeDelivery::with(['user','coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
+        return CoffeeDelivery::with(['user','farmer', 'coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -31,18 +36,15 @@ class CoffeeDeliveryController extends Controller
             'user_id' => 'required|string',
             'farmer_id' => 'required|string',
             // 'plot_id' => 'required|string',
-            // 'cooperative_society_id' => 'required|string',
-            // 'collection_centre_id' => 'required|string',
+            // 'weight' => 'required|numeric',
             'delivery_date' => 'required|date|before_or_equal:today',
-            // 'quantity' => 'required|numeric',
             'deliveries' => 'nullable|string',
         ]);
 
         $mCurrentUser = auth()->user();
-
         // items
         $items = json_decode($fields['deliveries'],true);
-        if (!empty($items) && is_array($items)){
+        if(!empty($items) && is_array($items)){
             foreach($items as $key => $value){
                 // WithSoftDelete
                 $nextNumber = CoffeeDelivery::withTrashed()->count()+1;
@@ -54,7 +56,7 @@ class CoffeeDeliveryController extends Controller
                     'plot_id' => $value['plot_id'],
                     'coffee_form_id' => CoffeeForm::where('name', $value['coffee_form'])->first()->id,
                     'delivery_date' => $fields['delivery_date'],
-                    'quantity' => $value['quantity'],
+                    'weight' => $value['weight'],
                     'recorded_by' => $mCurrentUser->id
                 ]);
             }
@@ -72,7 +74,7 @@ class CoffeeDeliveryController extends Controller
      */
     public function show(string $id)
     {
-        return CoffeeDelivery::with('user','farmer','coffeeForm','plot','lot')->find($id);
+        return CoffeeDelivery::with('user','farmer','coffeeForm','plot','batch')->find($id);
     }
 
     /**
@@ -130,14 +132,14 @@ class CoffeeDeliveryController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = CoffeeDelivery::with(['user'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        $items = CoffeeDelivery::with(['user','farmer', 'coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
                 $q->where('user_id', $mCurrentUser->id)
             )->where(function($query) use($term){
             $query->where('delivery_number','LIKE','%'.$term.'%');
             $query->orWhere('harvest_date','LIKE','%'.$term.'%');
             $query->orWhere('harvest_season','LIKE','%'.$term.'%');
             $query->orWhere('number_of_bags','LIKE','%'.$term.'%');
-            $query->orWhere('quantity','LIKE','%'.$term.'%');
+            $query->orWhere('weight','LIKE','%'.$term.'%');
             $query->orWhere('price_per_kg','LIKE','%'.$term.'%');
             $query->orWhereHas('user', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
@@ -156,18 +158,19 @@ class CoffeeDeliveryController extends Controller
         return response($response, 200);
     }
 
+    
     /**
      * unpaginatedItems
      */
     public function unpaginatedItems()
     {
+        $mCurrentUser=auth()->user();
         $coffee_plots = CoffeePlot::with(['coffeeSpecies'])->orderBy('id', 'asc')->get();
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
-        $coffee_forms = CoffeeForm::where('id','!=',5)->orderBy('id', 'asc')->get();
+        $coffee_forms = CoffeeForm::where('id','<',4)->orderBy('id', 'asc')->get();
 
-        $mCurrentUser=auth()->user();
         $mDealersIDs=UserDealershipService::where('status_id', 1)->pluck('user_id');
-        $growers = User::where('role_id', 34)->when($mCurrentUser->role_id==1, function($query) {
+        $growers = User::where('role_id', 10)->when($mCurrentUser->role_id==1, function($query) {
             $mGrowersIDs = UserDealershipService::where('status_id', 2)->where('category_id', 2)->pluck('user_id');
             $query->whereIn('id', $mGrowersIDs);
         })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
@@ -175,17 +178,11 @@ class CoffeeDeliveryController extends Controller
             $query->whereIn('id', $mGrowersIDs)->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
 
-        $users = User::where('role_id',20)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
-            $query->where('id', $mCurrentUser->id);
-        })->orderBy('name', 'asc')->get();//Factories
-        // $growers = User::orderBy('name', 'asc')->get();
-
         $response = [
             'status' => 'success',
             'message' => 'Data retrieved successfully',
             'data' => [
-                'users' => $users,
-                // 'growers' => $growers,
+                'growers' => $growers,
                 'coffee_plots' => $coffee_plots,
                 'coffee_species' => $coffee_species,
                 'coffee_forms' => $coffee_forms,
@@ -200,7 +197,7 @@ class CoffeeDeliveryController extends Controller
      */
     public function filterFarmers($id)
     {
-        return User::where('factory_id', $id)->orderBy('name', 'asc')->get();
+        return Farmer::where('grower_id', $id)->orderBy('name', 'asc')->get();
     }
 
     /**

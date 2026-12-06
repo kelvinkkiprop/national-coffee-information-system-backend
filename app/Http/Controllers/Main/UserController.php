@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\User;
+use App\Models\Main\Farmer;
+use App\Models\Main\UserDealershipService;
+use App\Models\Main\Factory;
 use App\Models\Settings\Role;
 use App\Models\Others\UserStatus;
 use App\Models\Others\Country;
@@ -19,10 +22,6 @@ use App\Models\Others\LegalStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
-// import
-use App\Imports\ImportRegisteredFarmer;
-use Maatwebsite\Excel\Facades\Excel;
-// use Maatwebsite\Excel\Excel;
 
 class UserController extends Controller
 {
@@ -176,7 +175,6 @@ class UserController extends Controller
 
 
 
-
     /**
      * searchItems
      */
@@ -191,7 +189,6 @@ class UserController extends Controller
             $query->where('name','LIKE','%'.$term.'%');
             $query->orWhere('id_number','LIKE','%'.$term.'%');
             $query->orWhere('email','LIKE','%'.$term.'%');
-            $query->orWhere('factory_name','LIKE','%'.$term.'%');
             $query->orWhereHas('role', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
@@ -245,42 +242,6 @@ class UserController extends Controller
         ];
         return response($response, 200);
     }
-
-
-    /**
-     * importFarmerItems
-     */
-    public function importFarmerItems(Request $request)
-    {
-
-        $fields = $request->validate([
-            'attachment' => 'required|mimes:xlsx,csv,xls'
-        ]);
-
-        // // import
-        $file = $request['attachment'];
-        // // Excel::import(new ImportRegisteredFarmer, $file);
-        // $file = $request->file('attachment');
-        // Excel::import(new ImportRegisteredFarmer(), $file);
-
-        // $response = [
-        //     'status' => 'success',
-        //     'message' => 'Registered farmers imported successfully',
-        // ];
-        // return response($response, 201);
-
-        $path = $file->store('imports', 'local');
-        Excel::queueImport(new ImportRegisteredFarmer(), $path, 'local')->allOnQueue('imports');
-        // Excel::import(new ImportRegisteredFarmer(), $path, 'local', \Maatwebsite\Excel\Excel::XLSX )->allOnQueue('imports');
-
-        $response = [
-            'status' => 'success',
-            'message' => 'Farmer data has been queued successfully for import',
-            'data' => null
-        ];
-        return response($response, 201);
-    }
-
 
     /**
      * profileItem
@@ -374,72 +335,68 @@ class UserController extends Controller
 
 
 
-
     /**
-     * syncUserItems
+     * syncFarmerRelatedDealersItems
      */
-    public function syncUserItems()
+    public function syncFarmerRelatedDealersItems()
     {
-        $items = User::where('role_id', 11)->get();//Farmers
+        $items = Farmer::get();
         // return $items;
         $mRandomPassword = Hash::make('NCIS@123');
         foreach($items as $item){
-            $mName=$item->grower_type_id==1 ? $item->society_name : $item->estate_name;
-            $mEmail = Str::slug($mName, '_').'@email.com';
+            $mName = $item->grower_type_id==1 ? $item->society_name : $item->estate_name;
+            $mEmail = Str::slug($mName,'_').'@email.com';
             $mDealer = User::updateOrCreate([
                 'email' => $mEmail,
             ],[
-                'name' => $mName,
+                'name' => Str::title($mName),
                 'email' => $mEmail,
                 'role_id' => 10,
                 'password' => $mRandomPassword,
-
                 // Also
                 'country_id' => 110, //Kenya
-                'county_name' => $item->county_name,
-                'sub_county_name' => $item->sub_county_name,
-                'ward_name' => $item->ward_name,
+                'county_id' => $item->county_id,
+                'sub_county_id' => $item->sub_county_id,
+                'ward_id' => $item->ward_id,
                 'grower_type_id' => $item->grower_type_id==1 ? 1 : 2,
-                // 'society_name' => $item->society_name,
-                'factory' => $item->factory_name,
-                // 'grower_code' => $mRow['grower_code'],
-                // 'estate_name' => $mRow['estate_name'],
-                // 'estate_code' => $mRow['estate_code'],
+                // 'grower_code' => $item->grower_type_id==1 ? $item->grower_code : $item->estate_code,
+                // 'factory' => $item->factory_name,
             ]);
-            $mName=$item->factory_name ?? null;
-            $mFactory = null;
-            if($mName){
-                $mEmail = Str::slug($mName, '_').'@email.com';
-                $mFactory = User::updateOrCreate([
-                    'email' => $mEmail,
-                ],[
-                    'name' => $mName,
-                    'email' => $mEmail,
-                    'role_id' => 20,
-                    'password' => $mRandomPassword,
-                    // Also
-                    'country_id' => 110, //Kenya
-                    'county_name' => $item->county_name,
-                    'sub_county_name' => $item->sub_county_name,
-                    'ward_name' => $item->ward_name,
-                ]);
-            }
 
-            //UpdateFamerSociety/Estate
-            $item = User::updateOrCreate([
+            // UpdateDealership
+            $mDealership = UserDealershipService::updateOrCreate([
+                'user_id' => $mDealer->id,
+            ],[
+                'user_id' => $mDealer->id,
+                'category_id' => 2,
+                'status_id' => 2,//Approved
+            ]);
+            $mFarmer = Farmer::updateOrCreate([
                 'id' => $item->id,
             ],[
                 'grower_id' => $mDealer->id,
-                'factory_id' => $mFactory ?  $mFactory->id : null,
             ]);
+
+            // Factory
+            if($item->factory_name){
+                $mName = Str::title($item->factory_name);
+                $mFactory = Factory::updateOrCreate([
+                    'name' => $mName,
+                ],[
+                    'name' => $mName,
+                    'grower_id' => $mDealer->id,
+                ]);
+            }
+
         }
 
         $response = [
             'status' => 'success',
-            'message' => count($items).' users synchronized successfully',
+            'message' => count($items).' user synchronized successfully',
         ];
         return response($response, 201);
 
     }
+
 
 }

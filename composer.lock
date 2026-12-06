@@ -4111,7 +4111,7 @@
             },
             "suggest": {
                 "composer/class-map-generator": "Improved tab completion performance with better class discovery.",
-                "ext-pcntl": "Enabling the PCNTL extension makes PsySH a lot happier :)",
+                "ext-pcntl": "Enabling the PCNTL extension makes PsySH a batch happier :)",
                 "ext-posix": "If you have PCNTL, you'll want the POSIX extension as well."
             },
             "bin": [

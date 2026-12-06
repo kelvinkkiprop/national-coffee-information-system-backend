@@ -56,13 +56,8 @@ return new class extends Migration
             $table->string('county_name')->nullable();
             $table->string('sub_county_name')->nullable();
             $table->string('ward_name')->nullable();
-            $table->string('society_name')->nullable();
-            $table->string('factory_name')->nullable();
-            $table->string('grower_code')->nullable();
-            $table->string('estate_name')->nullable();
-            $table->string('estate_code')->nullable();
+
             // EUDR
-            $table->uuid('factory_id')->nullable();
             $table->uuid('grower_id')->nullable();
             $table->integer('grower_type_id')->nullable();
             $table->uuid('dealership_id')->nullable();
