@@ -73,7 +73,8 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveries']);
     Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypes']);
 
-    Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processItem']);
+    Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processingItem']);
+    Route::post('milling-coffee-operations/{id}', [CoffeeOperationController::class, 'millingItem']);
 });
 Route::post('trace-coffee-operations', [CoffeeOperationController::class, 'traceItem']);
 

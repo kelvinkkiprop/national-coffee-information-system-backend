@@ -438,9 +438,9 @@ class CoffeeOperationController extends Controller
 
     
     /**
-     * processItem
+     * processingItem
      */
-    public function processItem(Request $request, string $id)
+    public function processingItem(Request $request, string $id)
     {
         $fields = $request->validate([
             'processing_method_id' => 'required|integer',
@@ -487,4 +487,138 @@ class CoffeeOperationController extends Controller
         ];
         return response($response, 200);
     }
+
+        
+    /**
+     * millingItem
+     */
+    public function millingItem(Request $request, string $id)
+    {
+        $fields = $request->validate([
+            // 'miller_id' => 'required|string',
+            'milling_type_id' => 'required|integer',
+            'outturn_number' => 'required|string',
+            'bulk_outturn_number' => 'nullable|string',
+            'milled_at' => 'required|date',
+            // Grades
+            'AA_weight' => 'required|numeric',
+            'AB_weight' => 'required|numeric',
+            'MH_weight' => 'required|numeric',
+            'ML_weight' => 'required|numeric',
+            'NH_weight' => 'required|numeric',
+            'NL_weight' => 'required|numeric',
+            'RH_weight' => 'required|numeric',
+            'total_milled_weight' => 'required|numeric',
+            'AA_bags' => 'required|integer',
+            'AB_bags' => 'required|integer',
+            'MH_bags' => 'required|integer',
+            'ML_bags' => 'required|integer',
+            'NH_bags' => 'required|integer',
+            'NL_bags' => 'required|integer',
+            'RH_bags' => 'required|integer',
+            'total_milled_bags' => 'required|integer',
+            'AA_pockets' => 'required|integer',
+            'AB_pockets' => 'required|integer',
+            'MH_pockets' => 'required|integer',
+            'ML_pockets' => 'required|integer',
+            'NH_pockets' => 'required|integer',
+            'NL_pockets' => 'required|integer',
+            'RH_pockets' => 'required|integer',
+            'total_milled_pockets' => 'required|integer',
+            'AA_total' => 'required|numeric',
+            'AB_total' => 'required|numeric',
+            'MH_total' => 'required|numeric',
+            'ML_total' => 'required|numeric',
+            'NH_total' => 'required|numeric',
+            'NL_total' => 'required|numeric',
+            'RH_total' => 'required|numeric',
+            'grade_total_milled' => 'required|numeric',
+            'AA_percentage_of_total' => 'required|numeric',
+            'AB_percentage_of_total' => 'required|numeric',
+            'MH_percentage_of_total' => 'required|numeric',
+            'ML_percentage_of_total' => 'required|numeric',
+            'NH_percentage_of_total' => 'required|numeric',
+            'NL_percentage_of_total' => 'required|numeric',
+            'RH_percentage_of_total' => 'required|numeric',
+            'grade_percentage_of_total_milled' => 'required|numeric',
+            'AA_class' => 'required|string',
+            'AB_class' => 'required|string',
+            'MH_class' => 'required|string',
+            'ML_class' => 'required|string',
+            'NH_class' => 'required|string',
+            'NL_class' => 'required|string',
+            'RH_class' => 'required|string',
+        ]);
+
+        $item = CoffeeOperation::with('batch')->find($id);
+        // return $item;
+        $mBatch = $item->batch;
+        if($mBatch){
+            CoffeeBatch::where('id', $mBatch->id)->update([
+                'milling_type_id' => $fields['milling_type_id'],
+                'outturn_number' => $fields['outturn_number'],
+                'bulk_outturn_number' => $fields['bulk_outturn_number'],
+                'milled_at' => $fields['milled_at'],                
+                // Grades
+                'AA_weight' => $fields['AA_weight'],
+                'AB_weight' => $fields['AB_weight'],
+                'MH_weight' => $fields['MH_weight'],
+                'ML_weight' => $fields['ML_weight'],
+                'NH_weight' => $fields['NH_weight'],
+                'NL_weight' => $fields['NL_weight'],
+                'RH_weight' => $fields['RH_weight'],
+                'total_milled_weight' => $fields['total_milled_weight'],
+                'AA_bags' => $fields['AA_bags'],
+                'AB_bags' => $fields['AB_bags'],
+                'MH_bags' => $fields['MH_bags'],
+                'ML_bags' => $fields['ML_bags'],
+                'NH_bags' => $fields['NH_bags'],
+                'NL_bags' => $fields['NL_bags'],
+                'RH_bags' => $fields['RH_bags'],
+                'total_milled_bags' => $fields['total_milled_bags'],
+                'AA_pockets' => $fields['AA_pockets'],
+                'AB_pockets' => $fields['AB_pockets'],
+                'MH_pockets' => $fields['MH_pockets'],
+                'ML_pockets' => $fields['ML_pockets'],
+                'NH_pockets' => $fields['NH_pockets'],
+                'NL_pockets' => $fields['NL_pockets'],
+                'RH_pockets' => $fields['RH_pockets'],
+                'total_milled_pockets' => $fields['total_milled_pockets'],
+                'AA_total' => $fields['AA_total'],
+                'AB_total' => $fields['AB_total'],
+                'MH_total' => $fields['MH_total'],
+                'ML_total' => $fields['ML_total'],
+                'NH_total' => $fields['NH_total'],
+                'NL_total' => $fields['NL_total'],
+                'RH_total' => $fields['RH_total'],
+                'grade_total_milled' => $fields['grade_total_milled'],
+                'AA_percentage_of_total' => $fields['AA_percentage_of_total'],
+                'AB_percentage_of_total' => $fields['AB_percentage_of_total'],
+                'MH_percentage_of_total' => $fields['MH_percentage_of_total'],
+                'ML_percentage_of_total' => $fields['ML_percentage_of_total'],
+                'NH_percentage_of_total' => $fields['NH_percentage_of_total'],
+                'NL_percentage_of_total' => $fields['NL_percentage_of_total'],
+                'RH_percentage_of_total' => $fields['RH_percentage_of_total'],
+                'grade_percentage_of_total_milled' => $fields['grade_percentage_of_total_milled'],
+                'AA_class' => $fields['AA_class'],
+                'AB_class' => $fields['AB_class'],
+                'MH_class' => $fields['MH_class'],
+                'ML_class' => $fields['ML_class'],
+                'NH_class' => $fields['NH_class'],
+                'NL_class' => $fields['NL_class'],
+                'RH_class' => $fields['RH_class'],
+            ]);
+            // Update 
+            $item->stage_id = $item->stage_id+1;
+            $item->save();
+        }
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Processing details updated successfully',
+            'data' => $item
+        ];
+        return response($response, 200);
+    }
+
 }
