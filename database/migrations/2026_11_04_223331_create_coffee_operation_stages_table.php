@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('alias')->nullable();
             $table->string('abbreviation')->nullable();
-            $table->integer('status_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

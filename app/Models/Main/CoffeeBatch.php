@@ -14,6 +14,7 @@ use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\MillingType;
 use App\Models\Settings\MillingGrade;
+use App\Models\Others\CoffeeBatchStatus;
 
 class CoffeeBatch extends Model
 {
@@ -48,7 +49,7 @@ class CoffeeBatch extends Model
         'coffee_form_id',
         'input_weight',
         'output_weight',
-        
+
         // Processing
         'factory_id',
         'processing_method_id',
@@ -71,32 +72,36 @@ class CoffeeBatch extends Model
         'bulk_outturn_number',
         'milled_at',
         // Grades
-        'AA_weight',
-        'AB_weight',
-        'MH_weight',
-        'ML_weight',
-        'NH_weight',
-        'NL_weight',
-        'RH_weight',
-        'total_milled_weight',
+        'AA_total_weight',
+        'AB_total_weight',
+        'PB_total_weight',
+        'MH_total_weight',
+        'ML_total_weight',
+        'NH_total_weight',
+        'NL_total_weight',
+        'RH_total_weight',
+        'total_weight_milled',
         'AA_bags',
         'AB_bags',
+        'PB_bags',
         'MH_bags',
         'ML_bags',
         'NH_bags',
         'NL_bags',
         'RH_bags',
-        'total_milled_bags',
+        'total_bags_milled',
         'AA_pockets',
         'AB_pockets',
+        'PB_pockets',
         'MH_pockets',
         'ML_pockets',
         'NH_pockets',
         'NL_pockets',
         'RH_pockets',
-        'total_milled_pockets',
+        'total_pockets_milled',
         'AA_total',
         'AB_total',
+        'PB_total',
         'MH_total',
         'ML_total',
         'NH_total',
@@ -105,14 +110,16 @@ class CoffeeBatch extends Model
         'grade_total_milled',
         'AA_percentage_of_total',
         'AB_percentage_of_total',
+        'PB_percentage_of_total',
         'MH_percentage_of_total',
         'ML_percentage_of_total',
         'NH_percentage_of_total',
         'NL_percentage_of_total',
         'RH_percentage_of_total',
-        'grade_percentage_of_total_milled',
+        'total_percentage_of_total_milled',
         'AA_class',
         'AB_class',
+        'PB_class',
         'MH_class',
         'ML_class',
         'NH_class',
@@ -124,6 +131,9 @@ class CoffeeBatch extends Model
         'booking_slip_number',
         'movement_permit_id',
         'warehoused_at',
+
+        // Dispatch
+        'trading_method_id',
         'dispatched_at',
 
         'remarks',
@@ -175,5 +185,13 @@ class CoffeeBatch extends Model
     public function millingGrade(){
         return $this->hasOne(MillingGrade::class, 'id', 'milling_grade_id');
     }
+
+    /**
+     * status
+     */
+    public function status(){
+        return $this->hasOne(CoffeeBatchStatus::class, 'id', 'status_id');
+    }
+
 
 }

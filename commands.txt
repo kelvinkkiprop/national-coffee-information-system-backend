@@ -97,6 +97,8 @@ php artisan make:model Others/LicenseStatus -m
 php artisan make:model Others/DealerRegistrationStatus -m
 php artisan make:model Others/PlotRiskLevel -m
 php artisan make:model Others/CoffeeProcessingSubType -m
+php artisan make:model Others/CoffeeBatchStatus -m
+php artisan make:model Others/CoffeeTradingMethod -m
 
 
 5. Migrate
@@ -136,6 +138,11 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:clear
 php artisan clear-compiled
+
+php artisan optimize:clear
+composer dump-autoload
+php artisan package:discover
+php artisan queue:restart
 ===================================./LARAVEL===================================
 
 

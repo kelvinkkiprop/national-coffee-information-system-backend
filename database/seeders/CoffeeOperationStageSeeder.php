@@ -17,15 +17,11 @@ class CoffeeOperationStageSeeder extends Seeder
         // -BKG
         // Default
         $items = [
-            ["id"=>1, "name"=>"Aggregation", "alias"=>"Aggregated", "abbreviation"=>"AGG", "status_id"=>1, "created_at"=>now()],
-            ["id"=>2, "name"=>"Processing Booking", "alias"=>"Booked for Processing", "abbreviation"=>"PRC", "status_id"=>1, "created_at"=>now()],
-            ["id"=>3, "name"=>"Processing", "alias"=>"Processed", "abbreviation"=>"PRC", "status_id"=>2, "created_at"=>now()],
-            ["id"=>4, "name"=>"Milling Booking", "alias"=>"Booked for Milling", "abbreviation"=>"MIL", "status_id"=>1, "created_at"=>now()],
-            ["id"=>5, "name"=>"Milling", "alias"=>"Milled", "abbreviation"=>"MIL", "status_id"=>2, "created_at"=>now()],
-            ["id"=>6, "name"=>"Warehousing Booking", "alias"=>"Booked for Warehousing", "abbreviation"=>"WH", "status_id"=>1, "created_at"=>now()],
-            ["id"=>7, "name"=>"Warehousing", "alias"=>"Warehoused", "abbreviation"=>"WH", "status_id"=>2, "created_at"=>now()],
-            ["id"=>8, "name"=>"Dispatch Booking", "alias"=>"Booked for Dispatch", "abbreviation"=>"DSP", "status_id"=>1, "created_at"=>now()],
-            ["id"=>9, "name"=>"Dispatch/Export", "alias"=>"Dispatch/Export", "abbreviation"=>"DSP", "status_id"=>2, "created_at"=>now()],
+            ["id"=>1, "name"=>"Aggregation", "alias"=>"Aggregated", "abbreviation"=>"AGG", "created_at"=>now()],
+            ["id"=>2, "name"=>"Processing", "alias"=>"Processed", "abbreviation"=>"PRC", "created_at"=>now()],
+            ["id"=>3, "name"=>"Milling", "alias"=>"Milled", "abbreviation"=>"MIL", "created_at"=>now()],
+            ["id"=>4, "name"=>"Warehousing", "alias"=>"Warehoused", "abbreviation"=>"WH", "created_at"=>now()],
+            ["id"=>5, "name"=>"Dispatch", "alias"=>"Dispatched", "abbreviation"=>"DSP", "created_at"=>now()],
         ];
         CoffeeOperationStage::insert($items);
     }

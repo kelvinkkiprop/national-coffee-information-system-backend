@@ -13,11 +13,10 @@ use App\Models\Main\Permit;
 use App\Models\Main\Factory;
 use App\Models\Main\UserDealershipService;
 use App\Models\Others\CoffeeOperationStage;
-// use App\Models\Others\CoffeeOperationPhase;
+use App\Models\Others\CoffeeTradingMethod;
 use App\Models\Others\CoffeeProcessingType;
 use App\Models\Others\CoffeeProcessingSubType;
 use App\Models\Settings\ParchmentType;
-use App\Models\Settings\MillingGrade;
 use App\Models\Settings\MillingType;
 use Log;
 
@@ -29,7 +28,7 @@ class CoffeeOperationController extends Controller
     public function index()
     {
         // return CoffeeOperation::with(['user','stage','batch','batch.parentBatches.deliveries.plot'])->orderBy('created_at', 'desc')->paginate(10);
-        return CoffeeOperation::with(['user','stage','batch', 'batch.parentBatches.deliveries.plot','coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
+        return CoffeeOperation::with(['user','stage','batch.status', 'batch.parentBatches.deliveries.plot','coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -122,12 +121,11 @@ class CoffeeOperationController extends Controller
                 foreach($mBatches as $mBatch){
                     CoffeeBatch::where('id', $mBatch['id'])->update([
                         'parent_batch_id' => $mItem->id,
-                        'status_id' => 2,
+                        'status_id' => 2,//UpdateOnExecution
                     ]);
                 }
             }
         }
-
 
         // CoffeeFormChangesFields i.e., From Cherry to GreenCoffee
         switch($item->stage_id) {
@@ -156,15 +154,15 @@ class CoffeeOperationController extends Controller
                 break;
             case 2://Processing
                 // AdjustForm
-                $mProcessingTypeId = $fields['processing_type_id'];
-                // Log::alert($mProcessingTypeId);
-                // Log::alert($item);
-                $item->update([
-                    'coffee_form_id' => $mProcessingTypeId==2 ?  4 : 2,//Naturals/Patchment
-                ]);
-                $mItem->update([
-                    'coffee_form_id' => $mProcessingTypeId==2 ?  4 : 2,//Naturals/Patchment
-                ]);
+                // $mProcessingTypeId = $fields['processing_type_id'];
+                // // Log::alert($mProcessingTypeId);
+                // // Log::alert($item);
+                // $item->update([
+                //     'coffee_form_id' => $mProcessingTypeId==2 ?  4 : 2,//Naturals/Patchment
+                // ]);
+                // $mItem->update([
+                //     'coffee_form_id' => $mProcessingTypeId==2 ?  4 : 2,//Naturals/Patchment
+                // ]);
                 break;
             case 3://Milling
                 $item->update([
@@ -176,7 +174,6 @@ class CoffeeOperationController extends Controller
                 break;
             default:
         }
-
 
         $response = [
             'status' => 'success',
@@ -308,18 +305,21 @@ class CoffeeOperationController extends Controller
         $mCurrentUser = auth()->user();
         $mDealersIDs = UserDealershipService::where('status_id', 2)->pluck('user_id');//Grower
         $mMillerDealersIDs = UserDealershipService::whereIn('category_id',[3,4])->where('status_id', 2)->pluck('user_id');//Grower/Commercial Miller
+        $mWarehouseDealersIDs = UserDealershipService::whereIn('category_id',[5])->where('status_id', 2)->pluck('user_id');//Warehouse
 
+        $operation_stages = CoffeeOperationStage::orderBy('id', 'asc')->get();
         $dealers = User::where('role_id', 10)->when($mCurrentUser->role_id==1, function($query) use($mDealersIDs){
             $query->whereIn('id', $mDealersIDs);
         })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
         $coffee_millers = User::whereIn('id', $mMillerDealersIDs)->orderBy('name', 'asc')->get();
-        $operation_stages = CoffeeOperationStage::where('status_id',1)->orderBy('id', 'asc')->get();
+        $warehouses = User::whereIn('id', $mWarehouseDealersIDs)->orderBy('name', 'asc')->get();
         $processing_methods = CoffeeProcessingType::orderBy('id', 'asc')->get();
+        $processing_types = CoffeeProcessingSubType::orderBy('id', 'asc')->get();
         $milling_types = MillingType::orderBy('id', 'asc')->get();
-        $warehouses = User::orderBy('id', 'asc')->get();
         $movement_permits = Permit::orderBy('id', 'asc')->get();
+        $coffee_trading_methods = CoffeeTradingMethod::orderBy('name','asc')->get();
 
         $response = [
             'status' => 'success',
@@ -329,9 +329,11 @@ class CoffeeOperationController extends Controller
                 'coffee_millers' => $coffee_millers,
                 'operation_stages' => $operation_stages,
                 'processing_methods' => $processing_methods,
+                'processing_types' => $processing_types,
                 'milling_types' => $milling_types,
                 'warehouses' => $warehouses,
                 'movement_permits' => $movement_permits,
+                'coffee_trading_methods' => $coffee_trading_methods,
             ]
         ];
         return response($response, 200);
@@ -351,44 +353,27 @@ class CoffeeOperationController extends Controller
         $dealer_id = $fields['dealer_id'];
         $stage_id = $fields['stage_id'];
 
-        // $operation_phases = CoffeeOperationPhase::where('stage_id', $stage_id)->orderBy('name','asc')->get();
         $factories = Factory::where('grower_id', $dealer_id)->orderBy('name','asc')->get();
         $coffee_deliveries = null;
         $coffee_batches = null;
         if($stage_id==1){//Aggregation
-            // $coffee_deliveries = CoffeeDelivery::with(['coffeeForm'])->where('batch_id', null)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
-            //     $query->where('user_id', $dealer_id);
-            // })->orderBy('created_at', 'desc')->get()
             $coffee_deliveries = CoffeeDelivery::with(['coffeeForm'])->where('user_id', $dealer_id)->where('batch_id', null)->orderBy('created_at', 'desc')->get();
-
-            // $coffee_deliveries = CoffeeDelivery::orderBy('created_at', 'desc')->get();
-            // }elseif($stage_id==2){//Milling
-            //     // $coffee_batches = CoffeeBatch::where('parent_batch_id', null)->where('stage_id', 1)->orderBy('created_at', 'desc')->get();
-            //     $coffee_batches = CoffeeBatch::where('stage_id', 1)->orderBy('created_at', 'desc')->get();
-            // }elseif($stage_id==3){//Export
-            //     // $coffee_batches = CoffeeBatch::where('operation_id', null)->where('stage_id', 2)->orderBy('created_at', 'desc')->get();
-            //     $coffee_batches = CoffeeBatch::where('stage_id', 2)->orderBy('created_at', 'desc')->get();
-            // }
-        }else{//Milling/Bulking
-            $coffee_batches = CoffeeBatch::with('coffeeForm')->where('stage_id', $stage_id-2)->orderBy('created_at', 'desc')->get();
-            // // $coffee_batches = CoffeeBatch::with('coffeeForm')->where('stage_id', $stage_id-1)->where('status_id',1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
-            // $coffee_batches = CoffeeBatch::with('coffeeForm')->where('stage_id', $stage_id-1)->where('status_id',1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
-            //     $query->where('user_id', $mCurrentUser->id);
-            // })->orderBy('created_at', 'desc')->get();
+        }else{//Milling/Warehouse/Dispatch
+            $coffee_batches = CoffeeBatch::with('coffeeForm')->where('stage_id', $stage_id-1)->where('parent_batch_id', null)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
+                $query->where('user_id', $mCurrentUser->id);
+            })->orderBy('created_at', 'desc')->get();
         }
 
         $response = [
             'status' => 'success',
             'message' => 'Data retrieved successfully',
             'data' => [
-                // 'operation_phases' => $operation_phases,
                 'coffee_deliveries' => $coffee_deliveries,
                 'coffee_batches' => $coffee_batches,
                 'factories' => $factories,
             ]
         ];
         return response($response, 200);
-
     }
 
 
@@ -436,7 +421,7 @@ class CoffeeOperationController extends Controller
     }
 
 
-    
+
     /**
      * processingItem
      */
@@ -474,10 +459,8 @@ class CoffeeOperationController extends Controller
                 'total_processed_coffee' => $fields['total_processed_coffee'],
                 'moisture_content' => $fields['moisture_content'],
                 'processed_at' => $fields['processed_at'],
+                'status_id' => 2,
             ]);
-            // Update 
-            $item->stage_id = $item->stage_id+1;
-            $item->save();
         }
 
         $response = [
@@ -488,7 +471,6 @@ class CoffeeOperationController extends Controller
         return response($response, 200);
     }
 
-        
     /**
      * millingItem
      */
@@ -501,48 +483,45 @@ class CoffeeOperationController extends Controller
             'bulk_outturn_number' => 'nullable|string',
             'milled_at' => 'required|date',
             // Grades
-            'AA_weight' => 'required|numeric',
-            'AB_weight' => 'required|numeric',
-            'MH_weight' => 'required|numeric',
-            'ML_weight' => 'required|numeric',
-            'NH_weight' => 'required|numeric',
-            'NL_weight' => 'required|numeric',
-            'RH_weight' => 'required|numeric',
-            'total_milled_weight' => 'required|numeric',
-            'AA_bags' => 'required|integer',
-            'AB_bags' => 'required|integer',
-            'MH_bags' => 'required|integer',
-            'ML_bags' => 'required|integer',
-            'NH_bags' => 'required|integer',
-            'NL_bags' => 'required|integer',
-            'RH_bags' => 'required|integer',
-            'total_milled_bags' => 'required|integer',
-            'AA_pockets' => 'required|integer',
-            'AB_pockets' => 'required|integer',
-            'MH_pockets' => 'required|integer',
-            'ML_pockets' => 'required|integer',
-            'NH_pockets' => 'required|integer',
-            'NL_pockets' => 'required|integer',
-            'RH_pockets' => 'required|integer',
-            'total_milled_pockets' => 'required|integer',
-            'AA_total' => 'required|numeric',
-            'AB_total' => 'required|numeric',
-            'MH_total' => 'required|numeric',
-            'ML_total' => 'required|numeric',
-            'NH_total' => 'required|numeric',
-            'NL_total' => 'required|numeric',
-            'RH_total' => 'required|numeric',
-            'grade_total_milled' => 'required|numeric',
+            'AA_total_weight' => 'required|numeric',
+            'AB_total_weight' => 'required|numeric',
+            'PB_total_weight' => 'required|numeric',
+            'MH_total_weight' => 'required|numeric',
+            'ML_total_weight' => 'required|numeric',
+            'NH_total_weight' => 'required|numeric',
+            'NL_total_weight' => 'required|numeric',
+            'RH_total_weight' => 'required|numeric',
+            'total_weight_milled' => 'required|numeric',
             'AA_percentage_of_total' => 'required|numeric',
             'AB_percentage_of_total' => 'required|numeric',
+            'PB_percentage_of_total' => 'required|numeric',
             'MH_percentage_of_total' => 'required|numeric',
             'ML_percentage_of_total' => 'required|numeric',
             'NH_percentage_of_total' => 'required|numeric',
             'NL_percentage_of_total' => 'required|numeric',
             'RH_percentage_of_total' => 'required|numeric',
-            'grade_percentage_of_total_milled' => 'required|numeric',
+            'total_percentage_of_total_milled' => 'required|numeric',
+            'AA_bags' => 'required|integer',
+            'AB_bags' => 'required|integer',
+            'PB_bags' => 'required|integer',
+            'MH_bags' => 'required|integer',
+            'ML_bags' => 'required|integer',
+            'NH_bags' => 'required|integer',
+            'NL_bags' => 'required|integer',
+            'RH_bags' => 'required|integer',
+            'total_bags_milled' => 'required|integer',
+            'AA_pockets' => 'required|integer',
+            'AB_pockets' => 'required|integer',
+            'PB_pockets' => 'required|integer',
+            'MH_pockets' => 'required|integer',
+            'ML_pockets' => 'required|integer',
+            'NH_pockets' => 'required|integer',
+            'NL_pockets' => 'required|integer',
+            'RH_pockets' => 'required|integer',
+            'total_pockets_milled' => 'required|integer',
             'AA_class' => 'required|string',
             'AB_class' => 'required|string',
+            'PB_class' => 'required|string',
             'MH_class' => 'required|string',
             'ML_class' => 'required|string',
             'NH_class' => 'required|string',
@@ -558,64 +537,116 @@ class CoffeeOperationController extends Controller
                 'milling_type_id' => $fields['milling_type_id'],
                 'outturn_number' => $fields['outturn_number'],
                 'bulk_outturn_number' => $fields['bulk_outturn_number'],
-                'milled_at' => $fields['milled_at'],                
+                'milled_at' => $fields['milled_at'],
                 // Grades
-                'AA_weight' => $fields['AA_weight'],
-                'AB_weight' => $fields['AB_weight'],
-                'MH_weight' => $fields['MH_weight'],
-                'ML_weight' => $fields['ML_weight'],
-                'NH_weight' => $fields['NH_weight'],
-                'NL_weight' => $fields['NL_weight'],
-                'RH_weight' => $fields['RH_weight'],
-                'total_milled_weight' => $fields['total_milled_weight'],
-                'AA_bags' => $fields['AA_bags'],
-                'AB_bags' => $fields['AB_bags'],
-                'MH_bags' => $fields['MH_bags'],
-                'ML_bags' => $fields['ML_bags'],
-                'NH_bags' => $fields['NH_bags'],
-                'NL_bags' => $fields['NL_bags'],
-                'RH_bags' => $fields['RH_bags'],
-                'total_milled_bags' => $fields['total_milled_bags'],
-                'AA_pockets' => $fields['AA_pockets'],
-                'AB_pockets' => $fields['AB_pockets'],
-                'MH_pockets' => $fields['MH_pockets'],
-                'ML_pockets' => $fields['ML_pockets'],
-                'NH_pockets' => $fields['NH_pockets'],
-                'NL_pockets' => $fields['NL_pockets'],
-                'RH_pockets' => $fields['RH_pockets'],
-                'total_milled_pockets' => $fields['total_milled_pockets'],
-                'AA_total' => $fields['AA_total'],
-                'AB_total' => $fields['AB_total'],
-                'MH_total' => $fields['MH_total'],
-                'ML_total' => $fields['ML_total'],
-                'NH_total' => $fields['NH_total'],
-                'NL_total' => $fields['NL_total'],
-                'RH_total' => $fields['RH_total'],
-                'grade_total_milled' => $fields['grade_total_milled'],
+                'AA_total_weight' => $fields['AA_total_weight'],
+                'AB_total_weight' => $fields['AB_total_weight'],
+                'PB_total_weight' => $fields['PB_total_weight'],
+                'MH_total_weight' => $fields['MH_total_weight'],
+                'ML_total_weight' => $fields['ML_total_weight'],
+                'NH_total_weight' => $fields['NH_total_weight'],
+                'NL_total_weight' => $fields['NL_total_weight'],
+                'RH_total_weight' => $fields['RH_total_weight'],
+                'total_weight_milled' => $fields['total_weight_milled'],
                 'AA_percentage_of_total' => $fields['AA_percentage_of_total'],
                 'AB_percentage_of_total' => $fields['AB_percentage_of_total'],
+                'PB_percentage_of_total' => $fields['PB_percentage_of_total'],
                 'MH_percentage_of_total' => $fields['MH_percentage_of_total'],
                 'ML_percentage_of_total' => $fields['ML_percentage_of_total'],
                 'NH_percentage_of_total' => $fields['NH_percentage_of_total'],
                 'NL_percentage_of_total' => $fields['NL_percentage_of_total'],
                 'RH_percentage_of_total' => $fields['RH_percentage_of_total'],
-                'grade_percentage_of_total_milled' => $fields['grade_percentage_of_total_milled'],
+                'total_percentage_of_total_milled' => $fields['total_percentage_of_total_milled'],
+                'AA_bags' => $fields['AA_bags'],
+                'AB_bags' => $fields['AB_bags'],
+                'PB_bags' => $fields['PB_bags'],
+                'MH_bags' => $fields['MH_bags'],
+                'ML_bags' => $fields['ML_bags'],
+                'NH_bags' => $fields['NH_bags'],
+                'NL_bags' => $fields['NL_bags'],
+                'RH_bags' => $fields['RH_bags'],
+                'total_bags_milled' => $fields['total_bags_milled'],
+                'AA_pockets' => $fields['AA_pockets'],
+                'AB_pockets' => $fields['AB_pockets'],
+                'PB_pockets' => $fields['PB_pockets'],
+                'MH_pockets' => $fields['MH_pockets'],
+                'ML_pockets' => $fields['ML_pockets'],
+                'NH_pockets' => $fields['NH_pockets'],
+                'NL_pockets' => $fields['NL_pockets'],
+                'RH_pockets' => $fields['RH_pockets'],
+                'total_pockets_milled' => $fields['total_pockets_milled'],
                 'AA_class' => $fields['AA_class'],
                 'AB_class' => $fields['AB_class'],
+                'PB_class' => $fields['PB_class'],
                 'MH_class' => $fields['MH_class'],
                 'ML_class' => $fields['ML_class'],
                 'NH_class' => $fields['NH_class'],
                 'NL_class' => $fields['NL_class'],
                 'RH_class' => $fields['RH_class'],
             ]);
-            // Update 
-            $item->stage_id = $item->stage_id+1;
-            $item->save();
         }
 
         $response = [
             'status' => 'success',
             'message' => 'Processing details updated successfully',
+            'data' => $item
+        ];
+        return response($response, 200);
+    }
+
+    /**
+     * warehousingItem
+     */
+    public function warehousingItem(Request $request, string $id)
+    {
+        $fields = $request->validate([
+            // 'miller_id' => 'required|string',
+            'booking_slip_number' => 'required|string',
+            'warehoused_at' => 'required|date',
+        ]);
+
+        $item = CoffeeOperation::with('batch')->find($id);
+        // return $item;
+        $mBatch = $item->batch;
+        if($mBatch){
+            CoffeeBatch::where('id', $mBatch->id)->update([
+                'booking_slip_number' => $fields['booking_slip_number'],
+                'warehoused_at' => $fields['warehoused_at'],
+            ]);
+        }
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Warehousing details updated successfully',
+            'data' => $item
+        ];
+        return response($response, 200);
+    }
+
+    /**
+     * dispatchingItem
+     */
+    public function dispatchingItem(Request $request, string $id)
+    {
+        $fields = $request->validate([
+            'trading_method_id' => 'required|string',
+            'dispatched_at' => 'required|date',
+        ]);
+
+        $item = CoffeeOperation::with('batch')->find($id);
+        // return $item;
+        $mBatch = $item->batch;
+        if($mBatch){
+            CoffeeBatch::where('id', $mBatch->id)->update([
+                'trading_method_id' => $fields['trading_method_id'],
+                'dispatched_at' => $fields['dispatched_at'],
+                'status_id' => 2,//UpdateOnExecution
+            ]);
+        }
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Dispatching details updated successfully',
             'data' => $item
         ];
         return response($response, 200);
