@@ -15,17 +15,19 @@ return new class extends Migration
             // $table->id();
             $table->uuid('id')->primary();
             $table->uuid('user_id')->nullable();
-            $table->integer('stage_id')->nullable();
+            $table->unsignedInteger('stage_id')->nullable();
             $table->string('batch_number')->nullable();
             $table->uuid('operation_id')->nullable();
             $table->uuid('parent_batch_id')->nullable();
-            $table->integer('coffee_form_id')->nullable();
+            $table->unsignedInteger('coffee_form_id')->nullable();
             $table->decimal('input_weight')->nullable();
             $table->decimal('output_weight')->nullable();
+            // Aggregation
+            $table->unsignedInteger('harvest_season_id')->nullable();
             // Processing
             $table->uuid('factory_id')->nullable();
-            $table->integer('processing_method_id')->nullable();
-            $table->integer('processing_type_id')->nullable();
+            $table->unsignedInteger('processing_method_id')->nullable();
+            $table->unsignedInteger('processing_type_id')->nullable();
             $table->unsignedInteger('parchment_1')->nullable();
             $table->unsignedInteger('parchment_2')->nullable();
             $table->unsignedInteger('parchment_3')->nullable();
@@ -35,14 +37,19 @@ return new class extends Migration
             $table->unsignedInteger('clean_coffee')->nullable();
             $table->unsignedInteger('total_processed_coffee')->nullable();
             $table->decimal('moisture_content')->nullable();
-            $table->dateTime('processed_at')->nullable();
+            $table->dateTime('fermentation_start_date')->nullable();
+            $table->dateTime('fermentation_end_date')->nullable();
+            $table->dateTime('drying_start_at')->nullable();
+            $table->dateTime('drying_end_at')->nullable();
             // Milling
             $table->uuid('miller_id')->nullable();
             $table->unsignedInteger('milling_type_id')->nullable();
+            $table->string('mill_movement_permit_id')->nullable();
             $table->string('outturn_number')->nullable();
             $table->string('bulk_outturn_number')->nullable();
+            $table->string('bulk_milling_consent')->nullable();   
+
             $table->dateTime('milled_at')->nullable();
-            // Grades
             $table->decimal('AA_total_weight')->nullable();
             $table->decimal('AB_total_weight')->nullable();
             $table->decimal('PB_total_weight')->nullable();
@@ -79,25 +86,25 @@ return new class extends Migration
             $table->unsignedInteger('NL_pockets')->nullable();
             $table->unsignedInteger('RH_pockets')->nullable();
             $table->unsignedInteger('total_pockets_milled')->nullable();
-            $table->string('AA_class')->nullable();
-            $table->string('AB_class')->nullable();
-            $table->string('PB_class')->nullable();
-            $table->string('MH_class')->nullable();
-            $table->string('ML_class')->nullable();
-            $table->string('NH_class')->nullable();
-            $table->string('NL_class')->nullable();
-            $table->string('RH_class')->nullable();
+            $table->string('AA_class_id')->nullable();
+            $table->string('AB_class_id')->nullable();
+            $table->string('PB_class_id')->nullable();
+            $table->string('MH_class_id')->nullable();
+            $table->string('ML_class_id')->nullable();
+            $table->string('NH_class_id')->nullable();
+            $table->string('NL_class_id')->nullable();
+            $table->string('RH_class_id')->nullable();
+            $table->boolean('bulked_milled')->nullable()->default(false);
             // Warehouse
             $table->uuid('warehouse_id')->nullable();
-            $table->string('booking_slip_number')->nullable();
-            $table->string('movement_permit_id')->nullable();
+            $table->string('warehouse_movement_permit_id')->nullable();
             $table->dateTime('warehoused_at')->nullable();
             // Dispatch
-            $table->integer('trading_method_id')->nullable();
+            $table->unsignedInteger('trading_method_id')->nullable();
             $table->dateTime('dispatched_at')->nullable();
             // Others
             $table->text('remarks')->nullable();
-            $table->integer('status_id')->default(1);//1=Booked, 2=Executed
+            $table->unsignedInteger('status_id')->default(1);//1=Booked, 2=Executed
 
             $table->timestamps();
             $table->softDeletes();

@@ -11,14 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('permits', function (Blueprint $table) {
+        Schema::create('movement_permits', function (Blueprint $table) {
             // $table->id();
             $table->uuid('id')->primary();
             $table->uuid('user_id')->nullable();
-            $table->string('application_number')->unique();
-            $table->unsignedBigInteger('issuing_body_id')->nullable();
+            $table->string('application_number')->unique(); 
             // Common
+            $table->unsignedBigInteger('issuing_body_id')->nullable();
             $table->unsignedBigInteger('type_id')->nullable();
+            $table->unsignedBigInteger('county_id')->nullable();   
             $table->string('mark')->nullable();
             $table->unsignedBigInteger('coffee_species_id')->nullable();
             $table->unsignedBigInteger('coffee_form_id')->nullable();
@@ -29,7 +30,8 @@ return new class extends Migration
             $table->string('vehicle_registration_number')->nullable();
             $table->string('driver_name')->nullable();
             $table->string('driver_id_number')->nullable();
-            $table->string('warehouse_receipt_number')->nullable();
+            $table->string('booking_slip')->nullable();
+            $table->string('booking_slip_number')->nullable();
             // // Import/ExportPermit
             // $table->string('professional_skills_of_persons_engaged')->nullable();
             // $table->longText('brief_company_profile')->nullable();
@@ -54,6 +56,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('permits');
+        Schema::dropIfExists('movement_permits');
     }
 };

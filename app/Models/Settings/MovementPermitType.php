@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 // Add
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PermitType extends Model
+class MovementPermitType extends Model
 {
     use SoftDeletes;
 

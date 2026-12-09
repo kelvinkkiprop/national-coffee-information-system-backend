@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 // Add
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
-use App\Models\Main\Permit;
+use App\Models\Main\MovementPermit;
 
 class UpdatePermitStatus extends Command
 {
@@ -30,7 +30,7 @@ class UpdatePermitStatus extends Command
     public function handle()
     {
         // Update
-        $items = Permit::where('status_id', 5)->get(); //Approved
+        $items = MovementPermit::where('status_id', 5)->get(); //Approved
         if($items->isNotEmpty()){
             foreach($items as $key => $item){
                 $expiryDate = Carbon::parse($item->expiry_date)->startOfDay();

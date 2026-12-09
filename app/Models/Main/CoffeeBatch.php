@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
 use App\Models\Main\CoffeeBatch;
 use App\Models\Main\CoffeeDelivery;
+use App\Models\Main\MovementPermit;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\MillingType;
@@ -43,13 +44,14 @@ class CoffeeBatch extends Model
         'stage_id',
         'phase_id',
         'batch_number',
-
         'operation_id',
         'parent_batch_id',
         'coffee_form_id',
         'input_weight',
         'output_weight',
 
+        // Aggregation
+        'harvest_season_id',
         // Processing
         'factory_id',
         'processing_method_id',
@@ -63,15 +65,18 @@ class CoffeeBatch extends Model
         'clean_coffee',
         'total_processed_coffee',
         'moisture_content',
-        'processed_at',
-
+        'fermentation_start_date',
+        'fermentation_end_date',
+        'drying_start_at',
+        'drying_end_at',
         // Milling
         'miller_id',
+        'mill_movement_permit_id',
         'milling_type_id',
         'outturn_number',
         'bulk_outturn_number',
+        'bulk_milling_consent',
         'milled_at',
-        // Grades
         'AA_total_weight',
         'AB_total_weight',
         'PB_total_weight',
@@ -117,22 +122,20 @@ class CoffeeBatch extends Model
         'NL_percentage_of_total',
         'RH_percentage_of_total',
         'total_percentage_of_total_milled',
-        'AA_class',
-        'AB_class',
-        'PB_class',
-        'MH_class',
-        'ML_class',
-        'NH_class',
-        'NL_class',
-        'RH_class',
-
-        // Warehouse
+        'AA_class_id',
+        'AB_class_id',
+        'PB_class_id',
+        'MH_class_id',
+        'ML_class_id',
+        'NH_class_id',
+        'NL_class_id',
+        'RH_class_id',
+        'bulked_milled',
+        // Warehousing
         'warehouse_id',
-        'booking_slip_number',
-        'movement_permit_id',
+        'warehouse_movement_permit_id',
         'warehoused_at',
-
-        // Dispatch
+        // Dispatching
         'trading_method_id',
         'dispatched_at',
 
@@ -142,6 +145,29 @@ class CoffeeBatch extends Model
         'created_at',
         'updated_at',
     ];
+
+
+        /**
+    * appends
+    */
+    protected $appends = [
+        'bulk_milling_consent_url',
+    ];
+
+
+    /**
+    * getters_and_setters
+    */
+    public function getBulkMillingConsentUrlAttribute()
+    {
+        $value = $this->bulk_milling_consent;
+        if(is_null($value)){
+            return null;
+        }else{
+            $path = config('app.asset_url').config('app.paths.file_download');
+            return $path.$value;
+        }
+    }    
 
 
     /**
@@ -170,6 +196,13 @@ class CoffeeBatch extends Model
      */
     public function coffeeForm(){
         return $this->hasOne(CoffeeForm::class, 'id', 'coffee_form_id');
+    }
+
+    /**
+     * movementPermit
+     */
+    public function movementPermit(){
+        return $this->hasOne(MovementPermit::class, 'id', 'movement_permit_id');
     }
 
     /**

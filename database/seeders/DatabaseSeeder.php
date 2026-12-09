@@ -38,8 +38,8 @@ class DatabaseSeeder extends Seeder
             DealerRegistrationStatusSeeder::class,
             UserDealershipServiceSeeder::class,
             PaymentStatusSeeder::class,
-            PermitStatusSeeder::class,
-            PermitTypeSeeder::class,
+            MovementPermitStatusSeeder::class,
+            MovementPermitTypeSeeder::class,
             CoffeeFormSeeder::class,
             CoffeeSpeciesSeeder::class,
             PlotRiskLevelSeeder::class,
@@ -56,6 +56,8 @@ class DatabaseSeeder extends Seeder
             MillingTypeSeeder::class,
             CoffeeBatchStatusSeeder::class,
             CoffeeTradingMethodSeeder::class,
+            CoffeeHarvestSeasonSeeder::class,
+            CoffeeMillingClassSeeder::class,
         ]);
 
     }

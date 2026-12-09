@@ -10,14 +10,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 // Add
 use App\Models\User;
 use App\Models\Main\Payment;
-use App\Models\Settings\PermitType;
+use App\Models\Settings\MovementPermitType;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\IssuingBody;
-use App\Models\Others\PermitStatus;
+use App\Models\Others\MovementPermitStatus;
 use App\Models\Others\PaymentStatus;
 
-class Permit extends Model
+class MovementPermit extends Model
 {
     use HasUuids, SoftDeletes;
 
@@ -55,7 +55,7 @@ class Permit extends Model
         'distance',
         'driver_name',
         'driver_id_number',
-        'warehouse_receipt_number',
+        'booking_slip',
 
         // 'professional_skills_of_persons_engaged',
         // 'brief_company_profile ',
@@ -86,7 +86,7 @@ class Permit extends Model
      * type
      */
     public function type(){
-        return $this->hasOne(PermitType::class, 'id', 'type_id');
+        return $this->hasOne(MovementPermitType::class, 'id', 'type_id');
     }
 
     /**
@@ -128,7 +128,7 @@ class Permit extends Model
      * status
      */
     public function status(){
-        return $this->hasOne(PermitStatus::class, 'id', 'status_id');
+        return $this->hasOne(MovementPermitStatus::class, 'id', 'status_id');
     }
 
 }

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Main\DashboardController;
 use App\Http\Controllers\Main\AuthController;
 use App\Http\Controllers\Main\UserController;
-use App\Http\Controllers\Main\PermitController;
+use App\Http\Controllers\Main\MovementPermitController;
 use App\Http\Controllers\Main\PaymentController;
 use App\Http\Controllers\Main\LicenseController;
 use App\Http\Controllers\Main\DealerRegistrationController;
@@ -18,7 +18,7 @@ use App\Http\Controllers\Main\FarmerController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\CommitteeController;
 // Others
-use App\Http\Controllers\Others\ProcessPermitController;
+use App\Http\Controllers\Others\ProcessMovementPermitController;
 use App\Http\Controllers\Others\ProcessLicenseController;
 use App\Http\Controllers\Others\ProcessDealerRegistrationController;
 
@@ -70,9 +70,11 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::post('search-coffee-operations', [CoffeeOperationController::class, 'searchItems']);
     Route::get('unpaginated-items-coffee-operations', [CoffeeOperationController::class, 'unpaginatedItems']);
 
-    Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveries']);
-    Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypes']);
+    Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveriesItem']);
+    Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypesItem']);
+    Route::post('filter-coffee-bulking-milling-batches/{id}', [CoffeeOperationController::class, 'filterBulkingMillingBatchesItem']);
 
+    Route::post('aggregation-coffee-operations/{id}', [CoffeeOperationController::class, 'aggregationItem']);
     Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processingItem']);
     Route::post('milling-coffee-operations/{id}', [CoffeeOperationController::class, 'millingItem']);
     Route::post('warehousing-coffee-operations/{id}', [CoffeeOperationController::class, 'warehousingItem']);
@@ -135,29 +137,29 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 
 /*
 |======================================================================
-| PermitController
+| MovementPermitController
 |======================================================================
 */
 Route::group(['middleware' => ['auth:sanctum']], function() {
-    Route::resource('permits', PermitController::class);
-    Route::post('search-permits', [PermitController::class, 'searchItems']);
-    Route::get('unpaginated-items-permits', [PermitController::class, 'unpaginatedItems']);
-    Route::get('permits-pdf/{id}', [PermitController::class, 'generatePermitPdf']);
+    Route::resource('movement-permits', MovementPermitController::class);
+    Route::post('search-movement-permits', [MovementPermitController::class, 'searchItems']);
+    Route::get('unpaginated-items-movement-permits', [MovementPermitController::class, 'unpaginatedItems']);
+    Route::get('movement-permits-pdf/{id}', [MovementPermitController::class, 'generatePermitPdf']);
 
-    Route::get('filter-permit-types/{id}', [PermitController::class, 'filterPermitTypes']);
+    Route::get('filter-permit-types/{id}', [MovementPermitController::class, 'filterPermitTypes']);
 });
-// Route::get('permits-pdf/{id}', [PermitController::class, 'generatePermitPdf']);
-Route::get('verify-permit/{id}', [PermitController::class, 'verifyPermit']);
+// Route::get('movement-permits-pdf/{id}', [MovementPermitController::class, 'generatePermitPdf']);
+Route::get('verify-permit/{id}', [MovementPermitController::class, 'verifyPermit']);
 
 /*
 |======================================================================
-| ProcessPermitController
+| ProcessMovementPermitController
 |======================================================================
 */
 Route::group(['middleware' => ['auth:sanctum']], function() {
-    Route::get('next-previous-status-process-permits/{id}', [ProcessPermitController::class, 'nextPreviousItems']);
-    Route::post('review-process-permits/{id}', [ProcessPermitController::class, 'reviewApplicationItem']);
-    Route::post('approve-process-permits/{id}', [ProcessPermitController::class, 'approveApplicationItem']);
+    Route::get('next-previous-status-process-movement-permits/{id}', [ProcessMovementPermitController::class, 'nextPreviousItems']);
+    Route::post('review-process-movement-permits/{id}', [ProcessMovementPermitController::class, 'reviewApplicationItem']);
+    Route::post('approve-process-movement-permits/{id}', [ProcessMovementPermitController::class, 'approveApplicationItem']);
 });
 
 

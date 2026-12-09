@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 // Add
 use App\Models\User;
-use App\Models\Main\Permit;
+use App\Models\Main\MovementPermit;
 use App\Models\Main\License;
 use App\Models\Main\Payment;
 use App\Models\Settings\Profile;
@@ -24,15 +24,15 @@ class DashboardController extends Controller
             // Admin
             'users' => User::count(),
             'licenses' => License::count(),
-            'permits' => Permit::count(),
+            'movement_permits' => MovementPermit::count(),
             'revenues' => Payment::where('status_id',2)->sum('amount'),
             'recent_users' => User::with(['role','status'])->orderBy('id', 'desc')->limit(5)->get(),
             // Other
             'my_licenses' => License::where('user_id', $mCurrentUser->id)->count(),
-            'my_permits' => Permit::where('user_id', $mCurrentUser->id)->count(),
+            'my_movement_permits' => MovementPermit::where('user_id', $mCurrentUser->id)->count(),
             'my_payments' => Payment::where('user_id', $mCurrentUser->id)->where('status_id',2)->sum('amount'),
-            'my_exams' => Permit::where('user_id', $mCurrentUser->id)->count(),
-            'my_recent_permits' => Permit::with('status')->where('user_id', $mCurrentUser->id)->orderBy('id', 'desc')->limit(5)->get(),
+            'my_exams' => MovementPermit::where('user_id', $mCurrentUser->id)->count(),
+            'my_recent_movement_permits' => MovementPermit::with('status')->where('user_id', $mCurrentUser->id)->orderBy('id', 'desc')->limit(5)->get(),
         ];
 
         $response = [

@@ -11,12 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('factories', function (Blueprint $table) {
-            // $table->id();
-            $table->uuid('id')->primary();
-            $table->uuid('grower_id')->nullable();
-            $table->string('name')->nullable();
-            $table->integer('status_id')->default(1);
+        Schema::create('coffee_harvest_seasons', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('alias')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -27,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('factories');
+        Schema::dropIfExists('coffee_harvest_seasons');
     }
 };

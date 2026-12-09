@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 // Add
-use App\Models\Others\PermitStatus;
+use App\Models\Others\MovementPermitStatus;
 
-class PermitStatusSeeder extends Seeder
+class MovementPermitStatusSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -24,6 +24,6 @@ class PermitStatusSeeder extends Seeder
             ["id"=>6, "name"=>"Rejected", "alias"=>"Reject"],
             ["id"=>7, "name"=>"Expired", "alias"=>"Expired"],
         ];
-        PermitStatus::insert($items);
+        MovementPermitStatus::insert($items);
     }
 }

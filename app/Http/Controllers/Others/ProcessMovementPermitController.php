@@ -7,13 +7,13 @@ use Illuminate\Http\Request;
 // Add
 use Carbon\Carbon;
 use App\Models\User;
-use App\Models\Main\Permit;
-use App\Models\Others\PermitStatus;
+use App\Models\Main\MovementPermit;
+use App\Models\Others\MovementPermitStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
 
-class ProcessPermitController extends Controller
+class ProcessMovementPermitController extends Controller
 {
 
     /**
@@ -21,8 +21,8 @@ class ProcessPermitController extends Controller
     */
     public function nextPreviousItems(string $id)
     {
-        // return PermitStatus::get();
-        return PermitStatus::where('id', $id-1)->orwhere('id', $id+1)->get();
+        // return MovementPermitStatus::get();
+        return MovementPermitStatus::where('id', $id-1)->orwhere('id', $id+1)->get();
     }
 
 
@@ -41,8 +41,8 @@ class ProcessPermitController extends Controller
         $mRemarks = $fields['remarks'];
 
         // Notifications
-        $item = Permit::find($id);
-        Permit::where('id', $id)->update([
+        $item = MovementPermit::find($id);
+        MovementPermit::where('id', $id)->update([
             'status_id' => $mStatusId,
             // 'remarks' => $fields['remarks'],
         ]);
@@ -60,7 +60,7 @@ class ProcessPermitController extends Controller
             </div>";
             $data = array(
                 'name' => $mUser->name,
-                'subject' => 'Permit Application',
+                'subject' => 'MovementPermit Application',
                 'url' => config('app.url').'/#/permits/show/'.$item->id,
                 'btn-text' => 'View',
                 'message' => $message,
@@ -81,7 +81,7 @@ class ProcessPermitController extends Controller
                 </div>";
                 $data = array(
                     'name' => $mUser->name,
-                    'subject' => 'Permit Application',
+                    'subject' => 'MovementPermit Application',
                     'url' => config('app.url').'/#/permits/show/'.$item->id,
                     'btn-text' => 'View',
                     'message' => $message,
@@ -115,8 +115,8 @@ class ProcessPermitController extends Controller
             'remarks' => 'string|nullable',
         ]);
 
-        $item = Permit::find($id);
-        Permit::where('id', $id)->update([
+        $item = MovementPermit::find($id);
+        MovementPermit::where('id', $id)->update([
             'status_id' => $fields['status_id'],
             // 'remarks' => $fields['remarks'],
         ]);
@@ -125,7 +125,7 @@ class ProcessPermitController extends Controller
         $mRemarks = $fields['remarks'];
         // Notifications
         if($mStatusId==5){//Approved
-            Permit::where('id', $id)->update([
+            MovementPermit::where('id', $id)->update([
                 'status_id' => $fields['status_id'],
                 'date_of_issue' => $fields['date_of_issue'],
                 'effective_date' => $fields['effective_date'],
@@ -144,7 +144,7 @@ class ProcessPermitController extends Controller
             </div>";
             $data = array(
                 'name' => $mUser->name,
-                'subject' => 'Permit Application',
+                'subject' => 'MovementPermit Application',
                 'url' => config('app.url').'/#/permits/show/'.$item->id,
                 'btn-text' => 'View',
                 'message' => $message,
@@ -165,7 +165,7 @@ class ProcessPermitController extends Controller
                 </div>";
                 $data = array(
                     'name' => $mUser->name,
-                    'subject' => 'Permit Application',
+                    'subject' => 'MovementPermit Application',
                     'url' => config('app.url').'/#/permits/show/'.$item->id,
                     'btn-text' => 'View',
                     'message' => $message,

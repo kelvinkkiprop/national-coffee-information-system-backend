@@ -12,19 +12,20 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use App\Models\User;
-use App\Models\Main\Permit;
+use App\Models\Main\MovementPermit;
 use App\Models\Main\Payment;
 use App\Models\Settings\IssuingBody;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\Tariff;
-use App\Models\Settings\PermitType;
-use App\Models\Others\PermitStatus;
+use App\Models\Settings\MovementPermitType;
+use App\Models\Others\MovementPermitStatus;
+use App\Models\Others\County;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
 
-class PermitController extends Controller
+class MovementPermitController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -35,9 +36,9 @@ class PermitController extends Controller
         $mCurrentUser?->load('role');
         // return $mCurrentUser->role?->type_id;
         if($mCurrentUser->role?->type_id==2){
-            return Permit::with(['user','issuingBody','type','coffeeSpecies','coffeeForm','status','payment.status'])->where('user_id', $mCurrentUser->id)->orderBy('created_at', 'desc')->paginate(10);
+            return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->where('user_id', $mCurrentUser->id)->orderBy('created_at', 'desc')->paginate(10);
         }else{
-            return Permit::with(['user','issuingBody','type','coffeeSpecies','coffeeForm','status','payment.status'])->orderBy('created_at', 'desc')->paginate(10);
+            return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->orderBy('created_at', 'desc')->paginate(10);
         }
     }
 
@@ -49,6 +50,7 @@ class PermitController extends Controller
         $fields = $request->validate([
             'issuing_body_id' => 'required|integer',
             'type_id' => 'required|integer',
+            'county_id' => 'required_if:issuing_body_id,2|integer',
             'mark' => 'nullable|string',
             'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
@@ -59,29 +61,39 @@ class PermitController extends Controller
             'vehicle_registration_number' => 'required|string',
             'driver_name' => 'required|string',
             'driver_id_number' => 'required|string',
-            'warehouse_receipt_number' => 'required|string',
+            'booking_slip' => 'required|file|mimes:pdf|max:40960',
+            'booking_slip_number' => 'required|string',
         ]);
 
-        $mIssuingBody = IssuingBody::find($fields['issuing_body_id']);
-        if($mIssuingBody->id !=1 ){
-            $response = [
-                'status' => 'failed',
-                'message' => 'This permit type is currently unavailable.',
-            ];
-            return response($response, 200);
+        $path_uploads = config('app.paths.file_upload');
+        // Common
+        $mBookingSlip=null;
+        if ($request->hasFile('booking_slip')){
+            $mBookingSlip = time().uniqid().'.'.$request->booking_slip->extension();
+            $request->booking_slip->storeAs($path_uploads, $mBookingSlip, 'public');
         }
 
+        $mIssuingBody = IssuingBody::find($fields['issuing_body_id']);
+        // if($mIssuingBody->id !=1 ){
+        //     $response = [
+        //         'status' => 'failed',
+        //         'message' => 'This permit type is currently unavailable.',
+        //     ];
+        //     return response($response, 200);
+        // }
+
         // WithSoftDelete
-        $nextNumber = Permit::withTrashed()->count()+1;
-        $mType = PermitType::find($fields['type_id']);
+        $nextNumber = MovementPermit::withTrashed()->count()+1;
+        $mType = MovementPermitType::find($fields['type_id']);
         $mApplicationNumber = $mIssuingBody->alias.'/'.$mType->index_number_prefix.'/'.date('Y').'/'.$nextNumber;
         $paymentId = (string)Str::uuid();
         $mCurrentUser= auth()->user();
-        $item = Permit::create([
+        $item = MovementPermit::create([
             'user_id' => $mCurrentUser->id,
             'application_number' => $mApplicationNumber,
             'issuing_body_id' => $fields['issuing_body_id'],
             'type_id' => $fields['type_id'],
+            'county_id' => $fields['county_id'],
             'mark' => $fields['mark'],
             'coffee_species_id' => $fields['coffee_species_id'],
             'coffee_form_id' => $fields['coffee_form_id'],
@@ -92,34 +104,37 @@ class PermitController extends Controller
             'vehicle_registration_number' => $fields['vehicle_registration_number'],
             'driver_name' => $fields['driver_name'],
             'driver_id_number' => $fields['driver_id_number'],
-            'warehouse_receipt_number' => $fields['warehouse_receipt_number'],
+            'booking_slip' => $mBookingSlip,
+            'booking_slip_number' => $fields['booking_slip_number'],
             'payment_id' => $paymentId,
         ]);
 
-        $nextNumber = Payment::withTrashed()->count()+1;
-        // $mInvoiceNumber = 'IN/'.date('Y').'/'.$nextNumber;
-        $mInvoiceNumber = 'IN/_//'.date('Y').'/_//'.$nextNumber;
-        $mTariffId = 1;
-        // $payment = null;
-        $payment = Payment::updateOrCreate(['id' => $paymentId],[
-            'id' => $paymentId,
-            'invoice_number' => $mInvoiceNumber,
-            'user_id' => $mCurrentUser->id,
-            'amount' => Tariff::find($mTariffId)->amount,
-            'format' => 'json',
-            'service_id' => 1,
-            'tariff_id' => $mTariffId,
-        ]);
+        $payment = null;
+        if($item->type_id!=3){//Country Movement Permit does not require payment
+            $nextNumber = Payment::withTrashed()->count()+1;
+            // $mInvoiceNumber = 'IN/'.date('Y').'/'.$nextNumber;
+            $mInvoiceNumber = 'IN/_//'.date('Y').'/_//'.$nextNumber;
+            $mTariffId = 1;
+            $payment = Payment::updateOrCreate(['id' => $paymentId],[
+                'id' => $paymentId,
+                'invoice_number' => $mInvoiceNumber,
+                'user_id' => $mCurrentUser->id,
+                'amount' => Tariff::find($mTariffId)->amount,
+                'format' => 'json',
+                'service_id' => 1,
+                'tariff_id' => $mTariffId,
+            ]);
+        }   
 
-        $mType = PermitType::find($fields['type_id']);
+        $mType = MovementPermitType::find($fields['type_id']);
         // Notification
         $email = $mCurrentUser->email;
-        $subject = 'Permit Application - Acknowledgement';
+        $subject = 'MovementPermit Application - Acknowledgement';
         $message = "<div>
             <p>We are glad to inform you that your application has been received.</p>
             <p>
                 <strong>Application Number:</strong> {$mApplicationNumber} <br>
-                <strong>Permit Type:</strong> {$mType->name} <br>
+                <strong>MovementPermit Type:</strong> {$mType->name} <br>
             </p>
         </div>";
         $data = array(
@@ -139,12 +154,12 @@ class PermitController extends Controller
                 <p>You have an new application to act on.</p>
                 <p>
                     <strong>Application Number:</strong> {$item->application_number} <br>
-                    <strong>Permit Type:</strong> {$mType->name} <br>
+                    <strong>MovementPermit Type:</strong> {$mType->name} <br>
                 </p>
             </div>";
             $data = array(
                 'name' => $mUser->name,
-                'subject' => 'Permit Application - New',
+                'subject' => 'MovementPermit Application - New',
                 'url' => config('app.url').'/permits/process/'.$item->id,
                 'btn-text' => 'View',
                 'message' => $message,
@@ -170,7 +185,7 @@ class PermitController extends Controller
      */
     public function show(string $id)
     {
-        return Permit::with(['user','issuingBody','type','status','coffeeSpecies','coffeeForm','payment.status'])->find($id);
+        return MovementPermit::with(['user','issuingBody','type','county','status','coffeeSpecies','coffeeForm','payment.status'])->find($id);
     }
 
     /**
@@ -181,6 +196,7 @@ class PermitController extends Controller
         $fields = $request->validate([
             'issuing_body_id' => 'required|integer',
             'type_id' => 'required|integer',
+            'county_id' => 'required_if:issuing_body_id,2|integer',
             'mark' => 'nullable|string',
             'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
@@ -191,14 +207,31 @@ class PermitController extends Controller
             'vehicle_registration_number' => 'required|string',
             'driver_name' => 'required|string',
             'driver_id_number' => 'required|string',
-            'warehouse_receipt_number' => 'required|string',
+            'booking_slip' => 'required|file|mimes:pdf|max:40960',
+            'booking_slip_number' => 'required|string',
         ]);
 
-        $item = Permit::where('id', $id)->update([
+
+        // DeleteOld
+        $item = MovementPermit::find($id);
+        $path_downloads = config('app.paths.file_download');
+        $file_url = public_path($path_downloads.$item->booking_slip);
+        if(File::exists($file_url)){File::delete($file_url);}
+
+        $path_uploads = config('app.paths.file_upload');
+        // Common
+        $mBookingSlip=null;
+        if ($request->hasFile('booking_slip')){
+            $mBookingSlip = time().uniqid().'.'.$request->booking_slip->extension();
+            $request->booking_slip->storeAs($path_uploads, $mBookingSlip, 'public');
+        }
+
+        $item = MovementPermit::where('id', $id)->update([
             // 'user_id' => $mCurrentUser->id,
             // 'application_number' => $mApplicationNumber,
             'issuing_body_id' => $fields['issuing_body_id'],
             'type_id' => $fields['type_id'],
+            'county_id' => $fields['county_id'],
             'mark' => $fields['mark'],
             'coffee_species_id' => $fields['coffee_species_id'],
             'coffee_form_id' => $fields['coffee_form_id'],
@@ -209,31 +242,34 @@ class PermitController extends Controller
             'vehicle_registration_number' => $fields['vehicle_registration_number'],
             'driver_name' => $fields['driver_name'],
             'driver_id_number' => $fields['driver_id_number'],
-            'warehouse_receipt_number' => $fields['warehouse_receipt_number'],
+            'booking_slip' => $mBookingSlip,
+            'booking_slip_number' => $fields['booking_slip_number'],
             'status_id' => 3,//UnderReview
         ]);
 
         $mCurrentUser= auth()->user();
-        $item = Permit::find($id);
-        $mTariffId = 1;
-        $payment =null;
-        // $payment = Payment::updateOrCreate(['id' => $item->payment_id],[
-        //     'user_id' => $mCurrentUser->id,
-        //     'amount' => Tariff::find($mTariffId)->amount,
-        //     'format' => 'json',
-        //     'service_id' => 1,
-        //     'tariff_id' => $mTariffId,
-        // ]);
+        $item = MovementPermit::find($id);
+        if($item->type_id!=3){//Country Movement Permit does not require payment
+            $mTariffId = 1;
+            $payment =null;
+            $payment = Payment::updateOrCreate(['id' => $item->payment_id],[
+                'user_id' => $mCurrentUser->id,
+                'amount' => Tariff::find($mTariffId)->amount,
+                'format' => 'json',
+                'service_id' => 1,
+                'tariff_id' => $mTariffId,
+            ]);
+        }
 
-        $mType = PermitType::find($fields['type_id']);
+        $mType = MovementPermitType::find($fields['type_id']);
         // Notification
         $email = $mCurrentUser->email;
-        $subject = 'Permit Re-submitted Application - Acknowledgement';
+        $subject = 'MovementPermit Re-submitted Application - Acknowledgement';
         $message = "<div>
             <p>We are glad to inform you that your application has been received.</p>
             <p>
                 <strong>Application Number:</strong> {$item->application_number} <br>
-                <strong>Permit Type:</strong> {$mType->name} <br>
+                <strong>MovementPermit Type:</strong> {$mType->name} <br>
             </p>
         </div>";
         $data = array(
@@ -253,12 +289,12 @@ class PermitController extends Controller
                 <p>You have an re-submitted application to act on.</p>
                 <p>
                     <strong>Application Number:</strong> {$item->application_number} <br>
-                    <strong>Permit Type:</strong> {$mType->name} <br>
+                    <strong>MovementPermit Type:</strong> {$mType->name} <br>
                 </p>
             </div>";
             $data = array(
                 'name' => $mUser->name,
-                'subject' => 'Permit Application - Re-submitted',
+                'subject' => 'MovementPermit Application - Re-submitted',
                 'url' => config('app.url').'/permits/process/'.$item->id,
                 'btn-text' => 'View',
                 'message' => $message,
@@ -284,11 +320,15 @@ class PermitController extends Controller
      */
     public function destroy(string $id)
     {
-        $item = Permit::find($id);
+        $item = MovementPermit::find($id);
+            // DeleteOld
+            $path_downloads = config('app.paths.file_download');
+            $file_url = public_path($path_downloads.$item->booking_slip);
+            if(File::exists($file_url)){File::delete($file_url);}
         $item->delete();
 
         $response = [
-            'message' => 'Permit removed successfully',
+            'message' => 'Movement permit removed successfully',
             'data' => $item
         ];
         return response($response, 200);
@@ -309,7 +349,7 @@ class PermitController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = Permit::with(['user','issuingBody','type','coffeeSpecies','coffeeForm','status','payment.status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        $items = MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
             $q->where('user_id', $mCurrentUser->id)
         )->where(function($query) use($term){
             $query->where('application_number','LIKE','%'.$term.'%');
@@ -318,7 +358,19 @@ class PermitController extends Controller
             $query->orWhere('origin','LIKE','%'.$term.'%');
             $query->orWhere('destination','LIKE','%'.$term.'%');
             $query->orWhere('driver_name','LIKE','%'.$term.'%');
-            $query->orWhere('warehouse_receipt_number','LIKE','%'.$term.'%');
+            $query->orWhere('booking_slip','LIKE','%'.$term.'%');
+            $query->orWhereHas('issuingBody', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('alias', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('county', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('id', 'LIKE', '%' . $term . '%');
+                });
+            });
             $query->orWhereHas('status', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
@@ -329,7 +381,7 @@ class PermitController extends Controller
 
         $response = [
             'status' => 'success',
-            'message' => 'Permits search complete',
+            'message' => 'Movement permits search complete',
             'data' => $items
         ];
 
@@ -342,18 +394,20 @@ class PermitController extends Controller
     public function unpaginatedItems()
     {
         $issuing_bodies = IssuingBody::orderBy('id', 'asc')->get();
-        $permit_types = PermitType::orderBy('id', 'asc')->get();
+        $movement_permit_types = MovementPermitType::orderBy('id', 'asc')->get();
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $coffee_forms = CoffeeForm::orderBy('id', 'asc')->get();
+        $counties = County::orderBy('id', 'asc')->get();
 
         $response = [
             'status' => 'success',
             'message' => 'Data retrieved successfully',
             'data' => [
                 'issuing_bodies' => $issuing_bodies,
-                'permit_types' => $permit_types,
+                'movement_permit_types' => $movement_permit_types,
                 'coffee_species' => $coffee_species,
                 'coffee_forms' => $coffee_forms,
+                'counties' => $counties,
             ]
         ];
         return response($response, 200);
@@ -366,7 +420,7 @@ class PermitController extends Controller
      */
     public function filterPermitTypes($issuing_body_id)
     {
-        return PermitType::where('issuing_body_id', $issuing_body_id)->orderBy('name', 'asc')->get();
+        return MovementPermitType::where('issuing_body_id', $issuing_body_id)->orderBy('name', 'asc')->get();
     }
 
     /**
@@ -374,9 +428,9 @@ class PermitController extends Controller
      */
     public function generatePermitPdf($id)
     {
-        $item = Permit::with(['user','issuingBody','type','status','coffeeSpecies','coffeeForm'])->find($id);
+        $item = MovementPermit::with(['user','issuingBody','type','county','status','coffeeSpecies','coffeeForm'])->find($id);
         // return $item;
-        // return view('prints.permits.coffee-movement-permit-pdf')->with('item', $item);
+        // return view('prints.movement-permits.coffee-board-movement-permit-pdf')->with('item', $item);
 
         $verificationUrl = url(config('app.asset_url').'/api/verify-permit/' . $item->id);
         $qrCode = base64_encode(QrCode::format('svg')->size(150)->margin(1)->generate($verificationUrl));
@@ -388,8 +442,12 @@ class PermitController extends Controller
             'date_printed' => $datePrinted,
         ];
         // return $data;
-        $dompdf = PDF::loadView('prints.permits.coffee-movement-permit-pdf', $data)->setPaper('a4', 'potrait');
-        $name = preg_replace('/[^A-Za-z0-9_-]/','-',$item->application_number).'- Permit';
+        if($item->issuing_body_id==1){//Coffee Board
+            $dompdf = PDF::loadView('prints.movement-permits.coffee-board-movement-permit-pdf', $data)->setPaper('a4', 'potrait');
+        }else{//County Government
+            $dompdf = PDF::loadView('prints.movement-permits.county-government-movement-permit-pdf', $data)->setPaper('a4', 'potrait');
+        }
+        $name = preg_replace('/[^A-Za-z0-9_-]/','-',$item->application_number).'- MovementPermit';
 
         $dompdf->output();
         $dom_pdf = $dompdf->getDomPDF();
@@ -401,11 +459,11 @@ class PermitController extends Controller
      */
     public function verifyPermit($id)
     {
-        $item = Permit::find($id);
+        $item = MovementPermit::find($id);
         if($item){
-            return "Permit is valid";
+            return "Movement permit is valid";
         }else{
-            return "Permit is invalid";
+            return "Movement permit is invalid";
         }
     }
 

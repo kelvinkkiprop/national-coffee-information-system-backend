@@ -39,7 +39,7 @@ php artisan make:controller Main/DashboardController
 php artisan make:controller Main/AuthController
 php artisan make:controller Main/UserController --api --resource
 php artisan make:controller Main/LicenseController --api --resource
-php artisan make:controller Main/PermitController --api --resource
+php artisan make:controller Main/MovementPermitController --api --resource
 php artisan make:controller Main/PaymentController --api --resource
 php artisan make:controller Main/DealerRegistrationController --api --resource
 php artisan make:controller Main/CoffeePlotController --api --resource
@@ -54,7 +54,7 @@ php artisan make:controller Others/ProcessDealerRegistrationController
 
 5.Models
 php artisan make:model Main/License -m
-php artisan make:model Main/Permit -m
+php artisan make:model Main/MovementPermit -m
 php artisan make:model Main/DealershipCategory -m
 php artisan make:model Main/UserDealershipService -m
 php artisan make:model Main/Payment -m
@@ -67,12 +67,11 @@ php artisan make:model Main/CoffeeOperationPhase -m
 php artisan make:model Main/CoffeeBatch -m
 php artisan make:model Main/DealerRegistration -m
 php artisan make:model Main/Farmer -m
-php artisan make:model Main/Factory -m
 php artisan make:model Settings/Role -m
 php artisan make:model Settings/Committee -m
 php artisan make:model Settings/CommitteeMember -m
 php artisan make:model Settings/Profile -m
-php artisan make:model Settings/PermitType -m
+php artisan make:model Settings/MovementPermitType -m
 php artisan make:model Settings/CoffeeForm -m
 php artisan make:model Settings/CoffeeSpecies -m
 php artisan make:model Settings/LicenseType -m
@@ -92,13 +91,15 @@ php artisan make:model Others/Ward -m
 php artisan make:model Others/LegalStatus -m
 php artisan make:model Others/GrowerType -m
 php artisan make:model Others/CoffeeOperationStage -m
-php artisan make:model Others/PermitStatus -m
+php artisan make:model Others/MovementPermitStatus -m
 php artisan make:model Others/LicenseStatus -m
 php artisan make:model Others/DealerRegistrationStatus -m
 php artisan make:model Others/PlotRiskLevel -m
 php artisan make:model Others/CoffeeProcessingSubType -m
 php artisan make:model Others/CoffeeBatchStatus -m
 php artisan make:model Others/CoffeeTradingMethod -m
+php artisan make:model Others/CoffeeHarvestSeason -m
+php artisan make:model Others/CoffeeMillingClass -m
 
 
 5. Migrate
@@ -442,7 +443,7 @@ public function generatePermit($id)
     ));
 
     return $pdf->stream(
-        $item->application_number . '-Permit.pdf'
+        $item->application_number . '-MovementPermit.pdf'
     );
 }
 
@@ -450,7 +451,7 @@ public function generatePermit($id)
 <div class="qr-code">
     <img
         src="data:image/svg+xml;base64,{{ $qrCode }}"
-        alt="Permit QR Code"
+        alt="MovementPermit QR Code"
         width="100"
         height="100"
     >

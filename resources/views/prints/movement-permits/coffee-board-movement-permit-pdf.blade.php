@@ -416,7 +416,7 @@
                     <div class="container row-print">
                         <div class="col-print-3">
                             <div class="alert alert-success rounded-5">
-                                <p class="m-0 text-muted text-sm">Permit No</p>
+                                <p class="m-0 text-muted text-sm">Movement Permit No</p>
                                 <h5 class="m-0 text-dark">{{ $item->application_number }}</h5>
                             </div>
                         </div>
@@ -437,23 +437,23 @@
                         <div class="col-print-12">
                             <fieldset class="my-4">
                                 <legend class="bg-success text-light rounded-4 px-2">
-                                    <h5 class="m-0 py-1 px-4 text-uppercase">Permit Holder</h5>
+                                    <h5 class="m-0 py-1 px-4 text-uppercase">Movement Permit Holder</h5>
                                 </legend>
                                 <div class="my-2">
                                     <div class="row-print">
                                         <div class="col-print-6">
                                             <p class="m-1"><span class="text-muted">Name:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->name }}</u></p>
                                             <p class="m-1"><span class="text-muted">Email:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->email }}</u></p>
-                                            <p class="m-1"><span class="text-muted">Town/City:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->town }}</u></p>
-                                            <p class="m-1"><span class="text-muted">County:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->county?->name}}</u></p>
-                                            <p class="m-1"><span class="text-muted">Ward:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->ward?->name}}</u></p>
+                                            <p class="m-1"><span class="text-muted">Town/City:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->town }}</u></p>
+                                            <p class="m-1"><span class="text-muted">County:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->county?->name}}</u></p>
+                                            <p class="m-1"><span class="text-muted">Ward:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->ward?->name}}</u></p>
                                         </div>
                                         <div class="col-print-6">
                                             <p class="m-1"><span class="text-muted">Category:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->type?->name }}</u></p>
-                                            <p class="m-1"><span class="text-muted">Mobile No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->phone }}</u></p>
-                                            <p class="m-1"><span class="text-muted">Street/Road:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->street_name }}</u></p>
-                                            <p class="m-1"><span class="text-muted">Sub County:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->subCounty?->name}}</u></p>
-                                            <p class="m-1"><span class="text-muted">L.R. No./Plot No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->profile?->plot_number }}</u></p>
+                                            <p class="m-1"><span class="text-muted">Mobile No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->phone }}</u></p>
+                                            <p class="m-1"><span class="text-muted">Street/Road:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->street_name }}</u></p>
+                                            <p class="m-1"><span class="text-muted">Sub County:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->subCounty?->name}}</u></p>
+                                            <p class="m-1"><span class="text-muted">L.R. No./Plot No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->user?->plot_number }}</u></p>
                                         </div>
                                     </div>
                                 </div>
@@ -480,7 +480,7 @@
                                             <p class="m-1"><span class="text-muted">Marks:</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->mark }}</u></p>
                                         </div>
                                         <div class="col-print-6">
-                                            <p class="m-1"><span class="text-muted">Warehouse Receipt No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->warehouse_receipt_number }}</u></p>
+                                            <p class="m-1"><span class="text-muted">Booking Slip No:</span> <span class="dotted-underline text-capitalize">&nbsp;{{ $item->booking_slip }}</u></p>
                                             <p class="m-1"><span class="text-muted">Bags (60 kg):</span>&nbsp;<span class="dotted-underline text-capitalize">&nbsp;{{ $item->number_of_bags }}</u></p>
                                         </div>
                                     </div>
@@ -488,7 +488,7 @@
                             </fieldset>
                             <div class="my-4">
                                 <div class="border-danger rounded-4 text-center">
-                                    <h5 class="my-1 text-danger">THIS PERMIT IS NOT VALID BETWEEN 6.30 P.M - 6.30 A.M</h5>
+                                    <h5 class="my-1 text-danger">THIS MOVEMENT PERMIT IS NOT VALID BETWEEN 6.30 P.M - 6.30 A.M</h5>
                                     <p class="my-1 text-muted text-sm">
                                       Valid only for the coffee and vehicle(s) listed, within the validity period. Carry this original in the vehicle and produce it on demand.
                                     </p>

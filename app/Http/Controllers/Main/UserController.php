@@ -10,7 +10,6 @@ use Illuminate\Support\Str;
 use App\Models\User;
 use App\Models\Main\Farmer;
 use App\Models\Main\UserDealershipService;
-use App\Models\Main\Factory;
 use App\Models\Settings\Role;
 use App\Models\Others\UserStatus;
 use App\Models\Others\Country;
@@ -380,11 +379,16 @@ class UserController extends Controller
             // Factory
             if($item->factory_name){
                 $mName = Str::title($item->factory_name);
-                $mFactory = Factory::updateOrCreate([
-                    'name' => $mName,
+                $mEmail = Str::slug($mName,'_').'@email.com';
+                $mFactory = User::updateOrCreate([
+                    'email' => $mEmail,
                 ],[
                     'name' => $mName,
+                    'email' => $mEmail,
+                    'role_id' => 11,//Factory
+                    'status_id' => 2,//Approved
                     'grower_id' => $mDealer->id,
+                    'password' => $mRandomPassword,
                 ]);
             }
 
