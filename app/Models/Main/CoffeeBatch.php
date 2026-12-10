@@ -138,6 +138,7 @@ class CoffeeBatch extends Model
         'warehoused_at',
         // Dispatching
         'trading_method_id',
+        'buyer_id',
         'trading_movement_permit_id',
         'dispatched_at',
 

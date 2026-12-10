@@ -119,7 +119,9 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::resource('dealer-registrations', DealerRegistrationController::class);
     Route::post('search-dealer-registrations', [DealerRegistrationController::class, 'searchItems']);
     Route::get('unpaginated-items-dealer-registrations', [DealerRegistrationController::class, 'unpaginatedItems']);
-    Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);
+
+    Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);    
+    Route::post('import-registered-dealers-dealer-registrations', [DealerRegistrationController::class, 'importRegisteredDealersItems']);
 });
 // Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);
 Route::get('verify-certificate/{id}', [DealerRegistrationController::class, 'verifyCertificate']);

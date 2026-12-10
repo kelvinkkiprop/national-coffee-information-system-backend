@@ -17,6 +17,9 @@ use App\Models\Main\DealerRegistration;
 use App\Models\Main\UserDealershipService;
 use App\Models\Main\DealershipCategory;
 use App\Models\Others\DealerRegistrationStatus;
+// import
+use App\Imports\ImportRegisteredDealer;
+use Maatwebsite\Excel\Facades\Excel;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
@@ -398,6 +401,12 @@ class DealerRegistrationController extends Controller
                     $q->orWhere('email', 'LIKE', '%' . $term . '%');
                 });
             });
+            // $query->orWhereHas('dealershipServices', function($q) use ($term) {                
+            //     $q->where(function($q) use ($term) {
+            //         $q->where('category_id', 'LIKE', '%' . $term . '%');
+            //         $q->orWhere('id', 'LIKE', '%' . $term . '%');
+            //     });
+            // });
             $query->orWhereHas('status', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
@@ -445,7 +454,31 @@ class DealerRegistrationController extends Controller
         return response($response, 200);
     }
 
+    /**
+     * importRegisteredDealersItems
+     */
+    public function importRegisteredDealersItems(Request $request)
+    {
 
+        $fields = $request->validate([
+            'dealership_category_id' => 'required|exists:dealership_categories,id',
+            'attachment' => 'required|mimes:xlsx,csv,xls'
+        ]);
+
+        // import
+        $dealershipCategoryId = $fields['dealership_category_id'];
+        $file = $fields['attachment'];
+        Excel::import(new ImportRegisteredDealer($dealershipCategoryId), $file);
+        // $file = $request->file('attachment');
+        // Excel::import(new ImportRegisteredDealer(), $file);
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Registered dealers imported successfully',
+            'data' => null
+        ];
+        return response($response, 201);
+    }
 
 
     /**
@@ -453,7 +486,7 @@ class DealerRegistrationController extends Controller
      */
     public function generateCertificatePdf($id)
     {
-        $item = DealerRegistration::with(['user.profile','dealershipServices'])->find($id);
+        $item = DealerRegistration::with(['user','dealershipServices'])->find($id);
         // return $item;
         // return view('prints.certificates.dealer-registration-certificate-pdf')->with('item', $item);
 

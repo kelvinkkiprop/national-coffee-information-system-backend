@@ -51,8 +51,11 @@
             .border-success {
                 border: 3px solid #1d5b32;
             }
-            .border-secondary {
+            .border-warning {
                 border: 3px solid #343A40 !important;
+            }
+            .border-warning {
+                border: 3px solid #593A2C !important;
             }
             .border-danger {
                 border: 1px solid #9b1d2d;
@@ -72,6 +75,9 @@
             }
             .bg-secondary {
                 background-color: #343A40 !important;
+            }
+            .bg-warning {
+                background-color: #593A2C !important;
             }
             .bg-danger {
                 background-color: #9b1d2d !important;
@@ -340,6 +346,11 @@
                 background-color: #f8d7da;
                 border-color: #f5c2c7;
             }
+            .alert-light {
+                color: #593A2C;
+                background-color: #fcfcfd;
+                border-color: #e9ecef;
+            }
 
             .container {
                 width: 100%;
@@ -394,8 +405,8 @@
         </style>
     </head>
     <body>
-        <main class="page rounded-5 border-secondary border-success1 border-outline-red1">
-            <header class="py-2 bg-secondary rounded-top-5 text-light">
+        <main class="page rounded-5 border-warning border-success1 border-outline-red1">
+            <header class="py-2 bg-warning rounded-top-5 text-light">
                 <div class="text-center">
                     <div class="my-40">
                         <h2 class="m-0 text-uppercase">{{ $item->county->name }} County</h2>
@@ -417,13 +428,13 @@
                             </div>
                         </div>
                         <div class="col-print-3">
-                            <div class="alert alert-light">
+                            <div class="alert alert-light rounded-5">
                                 <p class="m-0 text-muted text-sm">Valid From</p>
                                 <h5 class="m-0 text-dark">{{ Carbon\Carbon::parse($item->effective_date)->format('d M, Y') }}</h5>
                             </div>
                         </div>
                         <div class="col-print-3">
-                            <div class="alert alert-light">
+                            <div class="alert alert-light rounded-5">
                                 <p class="m-0 text-muted text-sm">Valid Until</p>
                                 <h5 class="m-0 text-dark">{{ Carbon\Carbon::parse($item->expiry_date)->format('d M, Y') }}</h5>
                             </div>
@@ -432,7 +443,7 @@
                     <div class="container row-print">
                         <div class="col-print-12">
                             <fieldset class="my-4">
-                                <legend class="bg-secondary text-light rounded-4 px-2">
+                                <legend class="bg-warning text-light rounded-4 px-2">
                                     <h5 class="m-0 py-1 px-4 text-uppercase">Movement Permit Bearer</h5>
                                 </legend>
                                 <div class="my-2">
@@ -457,7 +468,7 @@
                                 </div>
                             </div>
                             <fieldset class="my-4">
-                                <legend class="bg-secondary text-light rounded-4 px-2">
+                                <legend class="bg-warning text-light rounded-4 px-2">
                                     <h5 class="m-0 py-1 px-4 text-uppercase">Other Information</h5>
                                 </legend>
                                 <div class="my-2">
@@ -476,7 +487,7 @@
                                 </div>
                             </fieldset>
                             <div class="my-4">
-                                <div class="border-secondary rounded-4 text-center">
+                                <div class="border-warning rounded-4 text-center">
                                     <h5 class="my-1 text-dark">THIS MOVEMENT PERMIT IS NOT VALID BETWEEN 08.00 - 18.00 HRS</h5>
                                     <p class="my-1 text-muted text-sm">
                                       Valid only for the coffee and vehicle(s) listed, within the validity period. Carry this original in the vehicle and produce it on demand.
@@ -506,7 +517,7 @@
                     <div class="col-print-12">
                         <fieldset>
                             <legend class="rounded-4 px-2">
-                                <h5 class="bg-secondary text-light rounded-4 m-0 py-1 px-4 text-uppercase1">ENDORSEMENT ON RECEIPT · Receiving Miller/Warehouse/Port Officer</h5>
+                                <h5 class="bg-warning text-light rounded-4 m-0 py-1 px-4 text-uppercase1">ENDORSEMENT ON RECEIPT · Receiving Miller/Warehouse/Port Officer</h5>
                             </legend>
                             <div class="my-2 text-justify1">
                                 <table class="table-bordered">
@@ -524,7 +535,7 @@
                         </fieldset>
                     </div>
                 </div>
-                <div class="bg-secondary rounded-bottom-5 text-light py-2">
+                <div class="bg-warning rounded-bottom-5 text-light py-2">
                     <div class="text-light text-center">
                         <b class="p-5 text-sm"><i>© {{ Date('Y') }}&nbsp;{{ config('app.name', 'Laravel') }}. All rights reserved.</i></b>
                     </div>

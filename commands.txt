@@ -472,6 +472,7 @@ php artisan vendor:publish --provider="Maatwebsite\Excel\ExcelServiceProvider" -
 I. Import
 3. Make an import Model
 php artisan make:import ImportRegisteredFarmer --model=User
+php artisan make:import ImportRegisteredDealer --model=User
 
 4. Update ImportUser Model
 use App\Models\User;

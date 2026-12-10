@@ -64,6 +64,9 @@ class DealerRegistration extends Model
         'updated_at',
 
         'status_id',
+
+        // Approval 
+        'effective_date',
         'expiry_date',
     ];
 

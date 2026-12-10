@@ -61,6 +61,7 @@ class CoffeeOperationController extends Controller
             'warehouse_movement_permit_id' => 'nullable|required_if:stage_id,4|string',
             // Dispatching
             'trading_method_id' => 'nullable|required_if:stage_id,5|integer',
+            'buyer_id' => 'nullable|required_if:stage_id,5|string',
             'trading_movement_permit_id' => 'nullable|required_if:stage_id,5|string',
         ]);
         // return $request->all();
@@ -97,6 +98,7 @@ class CoffeeOperationController extends Controller
             'warehouse_movement_permit_id' => $fields['warehouse_movement_permit_id'],
             // Dispatching
             'trading_method_id' => $fields['trading_method_id'],
+            'buyer_id' => $fields['buyer_id'],
             'trading_movement_permit_id' => $fields['trading_movement_permit_id'],
         ]);
 
@@ -306,6 +308,7 @@ class CoffeeOperationController extends Controller
         $mDealersIDs = UserDealershipService::where('status_id', 2)->pluck('user_id');//Grower
         $mMillerDealersIDs = UserDealershipService::whereIn('category_id',[3,4])->where('status_id', 2)->pluck('user_id');//Grower/Commercial Miller
         $mWarehouseDealersIDs = UserDealershipService::whereIn('category_id',[5])->where('status_id', 2)->pluck('user_id');//Warehouse
+        $mBuyersDealersIDs = UserDealershipService::whereIn('category_id',[8])->where('status_id', 2)->pluck('user_id');//Warehouse
 
         $operation_stages = CoffeeOperationStage::orderBy('id', 'asc')->get();
         $dealers = User::where('role_id', 10)->when($mCurrentUser->role_id==1, function($query) use($mDealersIDs){
@@ -331,6 +334,7 @@ class CoffeeOperationController extends Controller
         $coffee_trading_methods = CoffeeTradingMethod::orderBy('name','asc')->get();
         $coffee_harvest_seasons = CoffeeHarvestSeason::orderBy('id','asc')->get();
         $coffee_milling_classes = CoffeeMillingClass::orderBy('created_at','asc')->get();
+        $buyers = User::whereIn('id', $mBuyersDealersIDs)->orderBy('name', 'asc')->get();
 
         $response = [
             'status' => 'success',
@@ -343,6 +347,7 @@ class CoffeeOperationController extends Controller
                 'processing_types' => $processing_types,
                 'coffee_milling_types' => $coffee_milling_types,
                 'warehouses' => $warehouses,
+                'buyers' => $buyers,
                 'mill_movement_permits' => $mill_movement_permits,
                 'warehouse_movement_permits' => $warehouse_movement_permits,
                 'trading_movement_permits' => $trading_movement_permits,

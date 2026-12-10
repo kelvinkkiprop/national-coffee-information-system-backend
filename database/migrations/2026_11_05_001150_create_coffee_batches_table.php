@@ -44,7 +44,7 @@ return new class extends Migration
             // Milling
             $table->uuid('miller_id')->nullable();
             $table->unsignedInteger('milling_type_id')->nullable();
-            $table->string('mill_movement_permit_id')->nullable();
+            $table->uuid('mill_movement_permit_id')->nullable();
             $table->string('outturn_number')->nullable();
             $table->string('bulk_outturn_number')->nullable();
             $table->string('bulk_milling_consent')->nullable();   
@@ -97,12 +97,13 @@ return new class extends Migration
             $table->boolean('bulked_milled')->nullable()->default(false);
             // Warehouse
             $table->uuid('warehouse_id')->nullable();
-            $table->string('warehouse_movement_permit_id')->nullable();
+            $table->uuid('warehouse_movement_permit_id')->nullable();
             $table->decimal('warehouse_charges')->nullable();
             $table->dateTime('warehoused_at')->nullable();
             // Dispatch
             $table->unsignedInteger('trading_method_id')->nullable();
-            $table->string('trading_movement_permit_id')->nullable();
+            $table->uuid('buyer_id')->nullable();
+            $table->uuid('trading_movement_permit_id')->nullable();
             $table->dateTime('dispatched_at')->nullable();
             // Others
             $table->text('remarks')->nullable();
