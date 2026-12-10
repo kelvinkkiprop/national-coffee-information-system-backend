@@ -52,13 +52,16 @@ class CoffeeOperationController extends Controller
             'input_weight' => 'required|numeric',
             'moisture_content' => 'nullable|numeric',
             // Processing
-            'factory_id' => 'nullable|string',
+            'factory_id' => 'nullable|required_if:stage_id,2|string',
             // Milling
-            'miller_id' => 'nullable|string',
+            'miller_id' => 'nullable|required_if:stage_id,3|string',
             'mill_movement_permit_id' => 'nullable|required_if:stage_id,3|string',
             // Warehouse
-            'warehouse_id' => 'nullable|string',
+            'warehouse_id' => 'nullable|required_if:stage_id,4|string',
             'warehouse_movement_permit_id' => 'nullable|required_if:stage_id,4|string',
+            // Dispatching
+            'trading_method_id' => 'nullable|required_if:stage_id,5|integer',
+            'trading_movement_permit_id' => 'nullable|required_if:stage_id,5|string',
         ]);
         // return $request->all();
 
@@ -92,6 +95,9 @@ class CoffeeOperationController extends Controller
             // Warehouse
             'warehouse_id' => $fields['warehouse_id'],
             'warehouse_movement_permit_id' => $fields['warehouse_movement_permit_id'],
+            // Dispatching
+            'trading_method_id' => $fields['trading_method_id'],
+            'trading_movement_permit_id' => $fields['trading_movement_permit_id'],
         ]);
 
         if($mStage->id==1){//Aggregation
@@ -189,7 +195,8 @@ class CoffeeOperationController extends Controller
             'batch.deliveries.plot',
             'batch.parentBatches.deliveries.plot',
             'batch.parentBatches.parentBatches.deliveries.plot',
-            'batch.parentBatches.parentBatches.parentBatches.deliveries.plot'
+            'batch.parentBatches.parentBatches.parentBatches.deliveries.plot',
+            'batch.parentBatches.parentBatches.parentBatches.parentBatches.deliveries.plot'
         ])->find($id);
     }
 
@@ -314,10 +321,13 @@ class CoffeeOperationController extends Controller
         // $movement_permits = MovementPermit::orderBy('id', 'asc')->get();
         $mill_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
-        })->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved    
-        $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        })->where('type_id',4)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved    
+        $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
-        })->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CBKApproved    
+        })->where('type_id',5)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved    
+        $trading_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+            $query->where('user_id', $mCurrentUser->id);
+        })->whereIn('type_id', [1, 2, 3])->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CBKApproved    
         $coffee_trading_methods = CoffeeTradingMethod::orderBy('name','asc')->get();
         $coffee_harvest_seasons = CoffeeHarvestSeason::orderBy('id','asc')->get();
         $coffee_milling_classes = CoffeeMillingClass::orderBy('created_at','asc')->get();
@@ -335,6 +345,7 @@ class CoffeeOperationController extends Controller
                 'warehouses' => $warehouses,
                 'mill_movement_permits' => $mill_movement_permits,
                 'warehouse_movement_permits' => $warehouse_movement_permits,
+                'trading_movement_permits' => $trading_movement_permits,
                 'coffee_trading_methods' => $coffee_trading_methods,
                 'coffee_harvest_seasons' => $coffee_harvest_seasons,
                 'coffee_milling_classes' => $coffee_milling_classes,
@@ -423,21 +434,23 @@ class CoffeeOperationController extends Controller
     public function traceItem(Request $request)
     {
         $fields = $request->validate([
-            'traceability_mark' => 'required|string',
+            'traceability_mark_or_outturn_number' => 'required|string',
         ]);
 
-        $mMark=$fields['traceability_mark'];
+        $mTraceabilityMarkOrOutturnNumber=$fields['traceability_mark_or_outturn_number'];
         $item = CoffeeOperation::with([
             'stage',
             'batch.deliveries.plot',
             'batch.parentBatches.deliveries.plot',
             'batch.parentBatches.parentBatches.deliveries.plot',
-            'batch.parentBatches.parentBatches.parentBatches.deliveries.plot'
-        ])->where('traceability_mark', $mMark)->first();
+            'batch.parentBatches.parentBatches.parentBatches.deliveries.plot',
+            'batch.parentBatches.parentBatches.parentBatches.parentBatches.deliveries.plot',
+        ])->where('traceability_mark', $mTraceabilityMarkOrOutturnNumber)->orWhere('outturn_number', $mTraceabilityMarkOrOutturnNumber)
+        ->orWhere('bulk_outturn_number', $mTraceabilityMarkOrOutturnNumber)->first();
         if(!$item){
             $response = [
                 'status' => 'failed',
-                'message' => 'Incorrect traceability mark or no records found',
+                'message' => 'Incorrect traceability mark, outturn number or no records found',
                 'data' => null
             ];
             return response($response, 200);
@@ -540,12 +553,6 @@ class CoffeeOperationController extends Controller
      */
     public function millingItem(Request $request, string $id)
     {
-        // // Decode the JSON string before validation
-        // if($request->has('batches') && is_string($request->batches)) {
-        //     $request->merge([
-        //         'batches' => json_decode($request->batches, true)
-        //     ]);
-        // }
         $fields = $request->validate([
             'milling_type_id' => 'required|integer',
             'miller_id' => 'required|string',
@@ -608,26 +615,26 @@ class CoffeeOperationController extends Controller
         ]);
 
         // return $request->all();
-        $path_uploads = config('app.paths.file_upload');
-        $mBulkMillingConsent=null;
-        if($request->hasFile('bulk_milling_consent')){
-            $mBulkMillingConsent = time().uniqid().'.'.$request->bulk_milling_consent->extension();
-            $request->bulk_milling_consent->storeAs($path_uploads, $mBulkMillingConsent, 'public');
-        }
-
+        $item = CoffeeOperation::with('batch')->find($id);
         $mMillingTypeId = $fields['milling_type_id'];
         if($mMillingTypeId==2){//BulkMilling
+            $path_uploads = config('app.paths.file_upload');
+            $mBulkMillingConsent=null;
+            if($request->hasFile('bulk_milling_consent')){
+                $mBulkMillingConsent = time().uniqid().'.'.$request->bulk_milling_consent->extension();
+                $request->bulk_milling_consent->storeAs($path_uploads, $mBulkMillingConsent, 'public');
+            }
             // $mBatches = $fields['batches'];        
             $mBatches = json_decode($fields['batches'],true);
             if(!empty($mBatches) && is_array($mBatches)){
                 foreach($mBatches as $mBatch){
-                        $item = CoffeeBatch::find($mBatch['id']);
+                        $mItem = CoffeeBatch::find($mBatch['id']);
                         // DeleteOld
                         $path_downloads = config('app.paths.file_download');
-                        $file_url = public_path($path_downloads.$item->bulk_milling_consent);
+                        $file_url = public_path($path_downloads.$mItem->bulk_milling_consent);
                         if(File::exists($file_url)){File::delete($file_url);
                         // Update 
-                        $item->update([
+                        $mItem->update([
                             'milling_type_id' => $fields['milling_type_id'],
                             'outturn_number' => $fields['outturn_number'],
                             'bulk_outturn_number' => $fields['bulk_outturn_number'],
@@ -690,7 +697,6 @@ class CoffeeOperationController extends Controller
                 }
             }
         }else{//SingleMilling
-            $item = CoffeeOperation::with('batch')->find($id);
             // return $item;
             $mBatch = $item->batch;
             if($mBatch){
@@ -751,8 +757,14 @@ class CoffeeOperationController extends Controller
                     'bulked_milled' =>false,
                     'status_id' => 2,
                 ]);
-            }
-        }
+            }            
+        } 
+               
+        // update
+        $item->update([
+            'outturn_number' => $fields['outturn_number'],
+            'bulk_outturn_number' => $fields['bulk_outturn_number'],
+        ]);
 
         $response = [
             'status' => 'success',
@@ -768,9 +780,10 @@ class CoffeeOperationController extends Controller
     public function warehousingItem(Request $request, string $id)
     {
         $fields = $request->validate([
-            // 'miller_id' => 'required|string',
-            'booking_slip_number' => 'required|string',
+            'moisture_content' => 'nullable|numeric|min:8|max:12.5',
+            'warehouse_charges' => 'required|numeric',
             'warehoused_at' => 'required|date',
+            'remarks' => 'nullable|string',
         ]);
 
         $item = CoffeeOperation::with('batch')->find($id);
@@ -778,8 +791,11 @@ class CoffeeOperationController extends Controller
         $mBatch = $item->batch;
         if($mBatch){
             CoffeeBatch::where('id', $mBatch->id)->update([
-                'booking_slip_number' => $fields['booking_slip_number'],
+                'moisture_content' => $fields['moisture_content'],
+                'warehouse_charges' => $fields['warehouse_charges'],
                 'warehoused_at' => $fields['warehoused_at'],
+                'remarks' => $fields['remarks'],
+                'status_id' => 2, //Executed
             ]);
         }
 
@@ -797,7 +813,6 @@ class CoffeeOperationController extends Controller
     public function dispatchingItem(Request $request, string $id)
     {
         $fields = $request->validate([
-            'trading_method_id' => 'required|string',
             'dispatched_at' => 'required|date',
         ]);
 
@@ -806,7 +821,6 @@ class CoffeeOperationController extends Controller
         $mBatch = $item->batch;
         if($mBatch){
             CoffeeBatch::where('id', $mBatch->id)->update([
-                'trading_method_id' => $fields['trading_method_id'],
                 'dispatched_at' => $fields['dispatched_at'],
                 'status_id' => 2,//UpdateOnExecution
             ]);

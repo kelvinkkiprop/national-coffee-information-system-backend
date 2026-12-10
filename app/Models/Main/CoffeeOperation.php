@@ -42,6 +42,9 @@ class CoffeeOperation extends Model
         'stage_id',
         'weight',
 
+        // Others 
+        'outturn_number',
+        'bulk_outturn_number',
         'remarks',
         'status_id',
 
@@ -91,7 +94,5 @@ class CoffeeOperation extends Model
     public function millingGrade(){
         return $this->hasOne(MillingGrade::class, 'id', 'milling_grade_id');
     }
-
-
 
 }

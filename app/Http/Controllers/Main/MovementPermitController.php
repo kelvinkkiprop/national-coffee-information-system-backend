@@ -50,7 +50,7 @@ class MovementPermitController extends Controller
         $fields = $request->validate([
             'issuing_body_id' => 'required|integer',
             'type_id' => 'required|integer',
-            'county_id' => 'required_if:issuing_body_id,2|integer',
+            'county_id' => 'nullable|required_if:issuing_body_id,2|integer',
             'mark' => 'nullable|string',
             'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
@@ -110,7 +110,7 @@ class MovementPermitController extends Controller
         ]);
 
         $payment = null;
-        if($item->type_id!=3){//Country Movement Permit does not require payment
+        if($mIssuingBody->id==1){//County Movement Permit is free of charge
             $nextNumber = Payment::withTrashed()->count()+1;
             // $mInvoiceNumber = 'IN/'.date('Y').'/'.$nextNumber;
             $mInvoiceNumber = 'IN/_//'.date('Y').'/_//'.$nextNumber;
@@ -196,7 +196,7 @@ class MovementPermitController extends Controller
         $fields = $request->validate([
             'issuing_body_id' => 'required|integer',
             'type_id' => 'required|integer',
-            'county_id' => 'required_if:issuing_body_id,2|integer',
+            'county_id' => 'nullable|required_if:issuing_body_id,2|integer',
             'mark' => 'nullable|string',
             'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
@@ -249,7 +249,7 @@ class MovementPermitController extends Controller
 
         $mCurrentUser= auth()->user();
         $item = MovementPermit::find($id);
-        if($item->type_id!=3){//Country Movement Permit does not require payment
+        if($item->issuing_body_id==1){//County Movement Permit is free of charge
             $mTariffId = 1;
             $payment =null;
             $payment = Payment::updateOrCreate(['id' => $item->payment_id],[

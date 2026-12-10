@@ -17,10 +17,12 @@ class MovementPermitTypeSeeder extends Seeder
         // Default
         $items = [
             // 1.CoffeeBoard
-            ["id"=>1, "issuing_body_id"=>1, "name"=>"Import Movement Permit", "alias"=>null, "index_number_prefix"=>"IM/P"],
-            ["id"=>2, "issuing_body_id"=>1, "name"=>"Export Movement Permit", "alias"=>null, "index_number_prefix"=>"EX/P"],
+            ["id"=>1, "issuing_body_id"=>1, "name"=>"Movement Permit (Import)", "alias"=>null, "index_number_prefix"=>"IM/MP"],
+            ["id"=>2, "issuing_body_id"=>1, "name"=>"Movement Permit (Export)", "alias"=>null, "index_number_prefix"=>"EX/MP"],
+            ["id"=>3, "issuing_body_id"=>1, "name"=>"Movement Permit (Local)", "alias"=>null, "index_number_prefix"=>"L/MP"],
             // 2.CountyGovernment
-            ["id"=>3, "issuing_body_id"=>2, "name"=>"Local Movement Permit", "alias"=>null, "index_number_prefix"=>"L/P"],
+            ["id"=>4, "issuing_body_id"=>2, "name"=>"Movement Permit (Parchment/Buni)", "alias"=>null, "index_number_prefix"=>"P/MP"],
+            ["id"=>5, "issuing_body_id"=>2, "name"=>"Movement Permit (Clean Coffee)", "alias"=>null, "index_number_prefix"=>"C/MP"],
         ];
         MovementPermitType::insert($items);
     }

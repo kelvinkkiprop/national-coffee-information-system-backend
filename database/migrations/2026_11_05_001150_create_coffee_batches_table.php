@@ -98,9 +98,11 @@ return new class extends Migration
             // Warehouse
             $table->uuid('warehouse_id')->nullable();
             $table->string('warehouse_movement_permit_id')->nullable();
+            $table->decimal('warehouse_charges')->nullable();
             $table->dateTime('warehoused_at')->nullable();
             // Dispatch
             $table->unsignedInteger('trading_method_id')->nullable();
+            $table->string('trading_movement_permit_id')->nullable();
             $table->dateTime('dispatched_at')->nullable();
             // Others
             $table->text('remarks')->nullable();

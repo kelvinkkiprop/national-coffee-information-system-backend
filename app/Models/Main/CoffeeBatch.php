@@ -134,9 +134,11 @@ class CoffeeBatch extends Model
         // Warehousing
         'warehouse_id',
         'warehouse_movement_permit_id',
+        'warehouse_charges',
         'warehoused_at',
         // Dispatching
         'trading_method_id',
+        'trading_movement_permit_id',
         'dispatched_at',
 
         'remarks',

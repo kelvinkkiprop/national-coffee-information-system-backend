@@ -21,6 +21,8 @@ return new class extends Migration
             $table->integer('coffee_form_id')->nullable();
             $table->decimal('weight')->nullable();
             // Others
+            $table->text('outturn_number')->nullable();
+            $table->text('bulk_outturn_number')->nullable();
             $table->text('remarks')->nullable();
             $table->integer('status_id')->default(1);
 
