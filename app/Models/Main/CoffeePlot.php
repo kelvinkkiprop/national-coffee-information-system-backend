@@ -49,9 +49,15 @@ class CoffeePlot extends Model
         'greater_than_4ha',
         'risk_level_id',
         'object_id',
-        'farm_id',
+        // 'farm_id',
+        'source_fid',
         'deforestation_free',
         'legal_compliance_status_id',
+
+        // Others
+        'kobo_uuid',
+        'plot_uuid',
+        'uuid_original',
         'status_id',
 
         'created_at',

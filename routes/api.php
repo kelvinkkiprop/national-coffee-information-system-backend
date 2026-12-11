@@ -107,6 +107,8 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::resource('coffee-plots', CoffeePlotController::class);
     Route::post('search-coffee-plots', [CoffeePlotController::class, 'searchItems']);
     Route::get('unpaginated-items-coffee-plots', [CoffeePlotController::class, 'unpaginatedItems']);
+
+    Route::get('locations-coffee-plots', [CoffeePlotController::class, 'locationsItem']);
     Route::post('sync-gis-coffee-plots', [CoffeePlotController::class, 'syncGisCoffeePlotItems']);
 });
 

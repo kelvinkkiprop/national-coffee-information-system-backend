@@ -370,13 +370,8 @@ class UserController extends Controller
                 'category_id' => 2,
                 'status_id' => 2,//Approved
             ]);
-            $mFarmer = Farmer::updateOrCreate([
-                'id' => $item->id,
-            ],[
-                'grower_id' => $mDealer->id,
-            ]);
-
             // Factory
+            $mFactory =null;
             if($item->factory_name){
                 $mName = Str::title($item->factory_name);
                 $mEmail = Str::slug($mName,'_').'@email.com';
@@ -391,6 +386,12 @@ class UserController extends Controller
                     'password' => $mRandomPassword,
                 ]);
             }
+            $mFarmer = Farmer::updateOrCreate([
+                'id' => $item->id,
+            ],[
+                'grower_id' => $mDealer->id,
+                'factory_id' => $mFactory->id ?? null,
+            ]);
 
         }
 

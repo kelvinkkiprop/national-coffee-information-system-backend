@@ -32,7 +32,7 @@ class FarmerController extends Controller
      */
     public function index()
     {
-        return Farmer::orderBy('created_at', 'desc')->paginate(10);
+        return Farmer::orderBy('name', 'asc')->paginate(10);
     }
 
     /**

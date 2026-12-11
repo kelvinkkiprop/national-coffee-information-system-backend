@@ -29,8 +29,8 @@ return new class extends Migration
             $table->string('estate_name')->nullable();
             $table->string('estate_code')->nullable();
             // EUDR
-            $table->uuid('factory_id')->nullable();
             $table->uuid('grower_id')->nullable();
+            $table->uuid('factory_id')->nullable();
             $table->integer('grower_type_id')->nullable();
 
             $table->integer('status_id')->default(1);

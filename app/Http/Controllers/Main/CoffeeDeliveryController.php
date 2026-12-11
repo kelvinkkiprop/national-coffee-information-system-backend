@@ -165,25 +165,29 @@ class CoffeeDeliveryController extends Controller
     public function unpaginatedItems()
     {
         $mCurrentUser=auth()->user();
-        $coffee_plots = CoffeePlot::with(['coffeeSpecies'])->orderBy('id', 'asc')->get();
+        // $coffee_plots = CoffeePlot::with(['coffeeSpecies'])->orderBy('id', 'asc')->get();
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $coffee_forms = CoffeeForm::where('id','<',4)->orderBy('id', 'asc')->get();
+        // $mDealersIDs = UserDealershipService::where('status_id', 1)->pluck('user_id');
+        // $growers = User::where('role_id', 11)->when($mCurrentUser->role_id==1, function($query) {
+        //     $mGrowersIDs = UserDealershipService::where('status_id', 2)->where('category_id', 2)->pluck('user_id');
+        //     $query->whereIn('id', $mGrowersIDs);
+        // })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        //     $mGrowersIDs = UserDealershipService::where('status_id', 2)->where('category_id', 2)->pluck('user_id');
+        //     $query->whereIn('id', $mGrowersIDs)->where('id', $mCurrentUser->id);
+        // })->orderBy('name', 'asc')->get();
 
-        $mDealersIDs=UserDealershipService::where('status_id', 1)->pluck('user_id');
-        $growers = User::where('role_id', 10)->when($mCurrentUser->role_id==1, function($query) {
-            $mGrowersIDs = UserDealershipService::where('status_id', 2)->where('category_id', 2)->pluck('user_id');
-            $query->whereIn('id', $mGrowersIDs);
-        })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
-            $mGrowersIDs = UserDealershipService::where('status_id', 2)->where('category_id', 2)->pluck('user_id');
-            $query->whereIn('id', $mGrowersIDs)->where('id', $mCurrentUser->id);
+        $factories = User::where('role_id', 11)->where('status_id', 2)->when($mCurrentUser->role_id!=1, function($query) {
+            $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
 
         $response = [
             'status' => 'success',
             'message' => 'Data retrieved successfully',
             'data' => [
-                'growers' => $growers,
-                'coffee_plots' => $coffee_plots,
+                // 'coffee_plots' => $coffee_plots,
+                // 'growers' => $growers,
+                'factories' => $factories,
                 'coffee_species' => $coffee_species,
                 'coffee_forms' => $coffee_forms,
             ]
@@ -197,7 +201,8 @@ class CoffeeDeliveryController extends Controller
      */
     public function filterFarmers($id)
     {
-        return Farmer::where('grower_id', $id)->orderBy('name', 'asc')->get();
+        // return Farmer::where('grower_id', $id)->orderBy('name', 'asc')->get();
+        return Farmer::where('factory_id', $id)->orderBy('name', 'asc')->get();
     }
 
     /**

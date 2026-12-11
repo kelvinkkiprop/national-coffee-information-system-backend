@@ -9,6 +9,9 @@ use App\Models\User;
 use App\Models\Main\MovementPermit;
 use App\Models\Main\License;
 use App\Models\Main\Payment;
+use App\Models\Main\Farmer;
+use App\Models\Main\CoffeePlot;
+use App\Models\Main\CoffeeDelivery;
 use App\Models\Settings\Profile;
 
 class DashboardController extends Controller
@@ -33,6 +36,12 @@ class DashboardController extends Controller
             'my_payments' => Payment::where('user_id', $mCurrentUser->id)->where('status_id',2)->sum('amount'),
             'my_exams' => MovementPermit::where('user_id', $mCurrentUser->id)->count(),
             'my_recent_movement_permits' => MovementPermit::with('status')->where('user_id', $mCurrentUser->id)->orderBy('id', 'desc')->limit(5)->get(),
+            // Also
+            'total_farmers' => Farmer::count(),
+            'total_plots' => CoffeePlot::count(),
+            'total_deliveries' => CoffeeDelivery::count(),
+            'total_dealers' => User::where('role_id',10)->count(),
+            'total_factories' => User::where('role_id',11)->count(),
         ];
 
         $response = [

@@ -61,8 +61,8 @@ class MovementPermitController extends Controller
             'vehicle_registration_number' => 'required|string',
             'driver_name' => 'required|string',
             'driver_id_number' => 'required|string',
-            'booking_slip' => 'required|file|mimes:pdf|max:40960',
-            'booking_slip_number' => 'required|string',
+            'booking_slip' => 'nullable|required_if:issuing_body_id,2|file|mimes:pdf|max:40960',
+            'booking_slip_number' => 'nullable|required_if:issuing_body_id,2|string',
         ]);
 
         $path_uploads = config('app.paths.file_upload');
@@ -207,8 +207,8 @@ class MovementPermitController extends Controller
             'vehicle_registration_number' => 'required|string',
             'driver_name' => 'required|string',
             'driver_id_number' => 'required|string',
-            'booking_slip' => 'required|file|mimes:pdf|max:40960',
-            'booking_slip_number' => 'required|string',
+            'booking_slip' => 'nullable|required_if:issuing_body_id,2|file|mimes:pdf|max:40960',
+            'booking_slip_number' => 'nullable|required_if:issuing_body_id,2|string',
         ]);
 
 

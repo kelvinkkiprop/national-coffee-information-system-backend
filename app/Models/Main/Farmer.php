@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Laravel\Sanctum\HasApiTokens;
 // Add
 use App\Models\Main\UserDealershipService;
 use App\Models\Settings\Role;
@@ -59,14 +58,13 @@ class Farmer extends Model
         'ward_id',
 
         // Temporary
-        'factory_id',
         'grower_id',
+        'factory_id',
         'grower_type_id',
         'county_name',
         'sub_county_name',
         'ward_name',
         'society_name',
-        'factory_id',
         'factory_name',
         'grower_code',
         'estate_name',

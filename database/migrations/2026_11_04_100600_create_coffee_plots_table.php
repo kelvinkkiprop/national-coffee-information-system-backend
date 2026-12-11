@@ -29,10 +29,13 @@ return new class extends Migration
             $table->boolean('greater_than_4ha')->default(true);
             $table->integer('risk_level_id')->default(1);
             $table->integer('object_id')->nullable();
-            $table->integer('farm_id')->nullable();
+            $table->integer('source_fid')->nullable();
             $table->date('deforestation_checked_at')->nullable();
             $table->string('deforestation_evidence')->nullable();//AssessmentReport/SupportingEvidence
-
+            // Others 
+            $table->uuid('kobo_uuid')->nullable();
+            $table->uuid('plot_uuid')->nullable();
+            $table->uuid('uuid_original')->nullable();
             $table->datetime('digitized_at')->nullable();
             $table->integer('status_id')->default(1);
 

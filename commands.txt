@@ -144,6 +144,9 @@ php artisan optimize:clear
 composer dump-autoload
 php artisan package:discover
 php artisan queue:restart
+
+11. Jobs 
+php artisan make:job SyncGisCoffeePlotItemsJob
 ===================================./LARAVEL===================================
 
 
