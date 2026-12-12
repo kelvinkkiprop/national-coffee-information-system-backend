@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 // Main
 use App\Http\Controllers\Main\DashboardController;
+use App\Http\Controllers\Main\HomeController;
 use App\Http\Controllers\Main\AuthController;
 use App\Http\Controllers\Main\UserController;
 use App\Http\Controllers\Main\MovementPermitController;
@@ -39,6 +40,14 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::get('forms-and-resources', [DashboardController::class, 'formsAndResourcesItem']);
 });
 Route::get('forms-and-resources/{type_id}/{filename}', [DashboardController::class, 'downloadFormsAndResourcesItemItem']);
+
+
+/*
+|======================================================================
+| HomeController
+|======================================================================
+*/
+Route::get('home', [HomeController::class, 'index']);
 
 
 /*
@@ -126,7 +135,7 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::post('search-dealer-registrations', [DealerRegistrationController::class, 'searchItems']);
     Route::get('unpaginated-items-dealer-registrations', [DealerRegistrationController::class, 'unpaginatedItems']);
 
-    Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);    
+    Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);
     Route::post('import-registered-dealers-dealer-registrations', [DealerRegistrationController::class, 'importRegisteredDealersItems']);
 });
 // Route::get('certificate-pdf/{id}', [DealerRegistrationController::class, 'generateCertificatePdf']);

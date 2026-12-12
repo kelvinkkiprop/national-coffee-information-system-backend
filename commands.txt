@@ -36,6 +36,7 @@ php artisan make:seeder PlotRiskLevelSeeder
 
 4. Controllers
 php artisan make:controller Main/DashboardController
+php artisan make:controller Main/HomeController
 php artisan make:controller Main/AuthController
 php artisan make:controller Main/UserController --api --resource
 php artisan make:controller Main/LicenseController --api --resource
@@ -322,6 +323,27 @@ sudo supervisorctl start laravel-import-worker:*
 sudo supervisorctl status
 
 
+
+- Also add supervisor to process jobs in Laravel in Linux Server
+$ sudo vim /etc/supervisor/conf.d/ncis-gis-import-worker.conf
+[program:ncis-gis-import-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/html/national-coffee-information-system-backend/artisan queue:work database --queue=gis-import --sleep=3 --tries=3 --timeout=3000 --memory=1024
+autostart=true
+autorestart=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/html/national-coffee-information-system-backend/storage/logs/gis-import-worker.log
+stopwaitsecs=3100
+stopasgroup=true
+killasgroup=true
+
+- Update
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start ncis-gis-import-worker:*
+sudo supervisorctl status
 ===================================./supervisor===================================
 
 
