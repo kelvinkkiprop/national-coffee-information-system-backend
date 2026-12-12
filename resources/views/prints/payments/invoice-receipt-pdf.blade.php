@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>KonzaOSS | Receipt</title>
+    <title>NCIS | Receipt</title>
     <style>
         @page {
             margin-top: 86px;

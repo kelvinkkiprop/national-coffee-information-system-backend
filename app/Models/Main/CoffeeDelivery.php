@@ -37,7 +37,8 @@ class CoffeeDelivery extends Model
         'id',
         'delivery_number',
 
-        'user_id',
+        'grower_id',
+        'factory_id',
         'farmer_id',
         'plot_id',
         'coffee_form_id',
@@ -54,10 +55,17 @@ class CoffeeDelivery extends Model
 
 
     /**
-     * user
+     * grower
      */
-    public function user(){
-        return $this->hasOne(User::class, 'id', 'user_id');
+    public function grower(){
+        return $this->hasOne(User::class, 'id', 'grower_id');
+    }
+
+    /**
+     * factory
+     */
+    public function factory(){
+        return $this->hasOne(User::class, 'id', 'factory_id');
     }
 
     /**
@@ -75,19 +83,25 @@ class CoffeeDelivery extends Model
     }
 
     /**
-     * batch
-     */
-    public function batch(){
-        return $this->hasOne(CoffeeBatch::class, 'id', 'batch_id');
-    }
-
-    /**
      * plot
      */
     public function plot(){
         return $this->belongsTo(CoffeePlot::class, 'plot_id', 'id');
     }
+        
+    /**
+     * recordedBy
+     */
+    public function recordedBy(){
+        return $this->hasOne(User::class, 'id', 'recorded_by');
+    }
 
+    /**
+     * batch
+     */
+    public function batch(){
+        return $this->hasOne(CoffeeBatch::class, 'id', 'batch_id');
+    }
 
 
 }

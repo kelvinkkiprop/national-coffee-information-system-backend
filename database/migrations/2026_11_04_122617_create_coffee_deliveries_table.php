@@ -15,7 +15,8 @@ return new class extends Migration
             // $table->id();
             $table->uuid('id')->primary();
             $table->string('delivery_number')->nullable();
-            $table->uuid('user_id')->nullable();
+            $table->uuid('grower_id')->nullable();
+            $table->uuid('factory_id')->nullable();
             $table->uuid('farmer_id')->nullable();
             $table->uuid('plot_id')->nullable();
             $table->uuid('coffee_form_id')->nullable();

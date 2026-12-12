@@ -94,9 +94,13 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
     Route::post('search-coffee-deliveries', [CoffeeDeliveryController::class, 'searchItems']);
     Route::get('unpaginated-items-coffee-deliveries', [CoffeeDeliveryController::class, 'unpaginatedItems']);
 
+    Route::get('filter-factories-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'filterFactories']);
     Route::get('filter-farmer-plots-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'filterFarmerPlots']);
     Route::get('filter-farmers-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'filterFarmers']);
+
+    Route::get('receipt-in-pdf-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'generateReceiptPdf']);
 });
+// Route::get('receipt-in-pdf-coffee-deliveries/{id}', [CoffeeDeliveryController::class, 'generateReceiptPdf']);
 
 /*
 |======================================================================
