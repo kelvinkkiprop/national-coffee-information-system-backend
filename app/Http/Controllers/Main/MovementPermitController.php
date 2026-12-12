@@ -32,14 +32,11 @@ class MovementPermitController extends Controller
      */
     public function index()
     {
-        $mCurrentUser= auth()->user();
+        $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
-        // return $mCurrentUser->role?->type_id;
-        if($mCurrentUser->role?->type_id==2){
-            return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->where('user_id', $mCurrentUser->id)->orderBy('created_at', 'desc')->paginate(10);
-        }else{
-            return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->orderBy('created_at', 'desc')->paginate(10);
-        }
+        return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+          $q->where('user_id', $mCurrentUser->id)
+        )->paginate(10);
     }
 
     /**
@@ -124,7 +121,7 @@ class MovementPermitController extends Controller
                 'service_id' => 1,
                 'tariff_id' => $mTariffId,
             ]);
-        }   
+        }
 
         $mType = MovementPermitType::find($fields['type_id']);
         // Notification

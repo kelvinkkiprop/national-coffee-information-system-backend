@@ -8,9 +8,24 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Settings\Committee;
 use App\Models\Settings\CommitteeMember;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class CommitteeController extends Controller
+class CommitteeController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'adminonly',
+        ];
+    }
+
+
     /**
      * Display a listing of the resource.
      */

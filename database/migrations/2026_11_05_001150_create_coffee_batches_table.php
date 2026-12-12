@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('coffee_batches', function (Blueprint $table) {
             // $table->id();
             $table->uuid('id')->primary();
-            $table->uuid('user_id')->nullable();
+            $table->uuid('grower_id')->nullable();
+            $table->uuid('factory_id')->nullable();
             $table->unsignedInteger('stage_id')->nullable();
             $table->string('batch_number')->nullable();
             $table->uuid('operation_id')->nullable();
@@ -25,7 +26,7 @@ return new class extends Migration
             // Aggregation
             $table->unsignedInteger('harvest_season_id')->nullable();
             // Processing
-            $table->uuid('factory_id')->nullable();
+            // $table->uuid('factory_id')->nullable();
             $table->unsignedInteger('processing_method_id')->nullable();
             $table->unsignedInteger('processing_type_id')->nullable();
             $table->unsignedInteger('parchment_1')->nullable();
@@ -47,7 +48,7 @@ return new class extends Migration
             $table->uuid('mill_movement_permit_id')->nullable();
             $table->string('outturn_number')->nullable();
             $table->string('bulk_outturn_number')->nullable();
-            $table->string('bulk_milling_consent')->nullable();   
+            $table->string('bulk_milling_consent')->nullable();
 
             $table->dateTime('milled_at')->nullable();
             $table->decimal('AA_total_weight')->nullable();

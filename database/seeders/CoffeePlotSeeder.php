@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 // Add
 use Illuminate\Support\Str;
-use App\Models\User;
+use App\Models\Main\Farmer;
 use App\Models\Main\CoffeePlot;
 
 class CoffeePlotSeeder extends Seeder
@@ -20,7 +20,7 @@ class CoffeePlotSeeder extends Seeder
         $items = [
             [
                 "id"=>Str::uuid(),
-                "farmer_id"=>User::where('email','grower1@konza.go.ke')->first()->id,
+                "farmer_id"=>Farmer::where('id_number',1234)->first()->id,
                 "size"=>5.20,
                 "soil_profile"=>null,
                 "tree_count"=>null,
@@ -50,7 +50,7 @@ class CoffeePlotSeeder extends Seeder
             ],
             [
                 "id"=>Str::uuid(),
-                "farmer_id"=>User::where('email','grower2@konza.go.ke')->first()->id,
+                "farmer_id"=>Farmer::where('id_number',6789)->first()->id,
                 "size"=>6.2,
                 "soil_profile"=>null,
                 "tree_count"=>null,
@@ -117,7 +117,7 @@ class CoffeePlotSeeder extends Seeder
             ],
             [
                 "id"=>Str::uuid(),
-                "farmer_id"=>User::where('email','grower2@konza.go.ke')->first()->id,
+                "farmer_id"=>Farmer::where('id_number',6789)->first()->id,
                 "size"=>7.50,
                 "soil_profile"=>null,
                 "tree_count"=>null,
@@ -164,7 +164,7 @@ class CoffeePlotSeeder extends Seeder
                             [35.476737334040095,-0.123477740586453],
                             [35.476853849985837,-0.123409772951445],
                             [35.476907253127621,-0.123390353627157],
-                            [35.477023769073355,-0.123458321262165],
+                            [35.477023769073355,-0.0123458321262165],
                             [35.477159704343364,-0.123633095180757],
                             [35.477242236471596,-0.123701062815766],
                             [35.477334478261959,-0.123730191802198],

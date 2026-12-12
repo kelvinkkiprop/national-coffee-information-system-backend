@@ -25,11 +25,9 @@ class PaymentController extends Controller
     {
         $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
-        // return $mCurrentUser->role?->type_id;
-        if($mCurrentUser->role?->type_id==2){
-            return Payment::with(['user','service','tariff','status'])->where('user_id', $mCurrentUser->id)->paginate(10);
-        }
-        return Payment::with(['user','service','tariff','status'])->paginate(10);
+        return Payment::with(['user','service','tariff','status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+          $q->where('user_id', $mCurrentUser->id)
+        )->paginate(10);
     }
 
     /**

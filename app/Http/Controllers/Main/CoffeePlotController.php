@@ -16,17 +16,39 @@ use App\Models\Main\UserDealershipService;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Others\County;
 use App\Models\Others\Country;
-// import 
+// import
 use App\Jobs\SyncGisCoffeePlotItemsJob;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class CoffeePlotController extends Controller
+class CoffeePlotController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'adminonly',
+        ];
+    }
+
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        return CoffeePlot::with(['farmer','coffeeSpecies','riskLevel'])->orderBy('created_at', 'desc')->paginate(10);
+        return CoffeePlot::with(['farmer','riskLevel'])->select([
+        'id',
+        'farmer_id',
+        'size',
+        'tree_count',
+        'risk_level_id',
+        'created_at',
+        ])->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -149,18 +171,29 @@ class CoffeePlotController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = CoffeePlot::with(['farmer','coffeeSpecies','riskLevel'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        $items = CoffeePlot::with(['farmer','riskLevel'])->select([
+            'id',
+            'farmer_id',
+            'size',
+            'tree_count',
+            'risk_level_id',
+            'created_at',
+            ])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
                 $q->where('user_id', $mCurrentUser->id)
             )->where(function($query) use($term){
             $query->where('size','LIKE','%'.$term.'%');
             $query->orWhere('tree_count','LIKE','%'.$term.'%');
-            $query->orWhere('object_id','LIKE','%'.$term.'%');
             $query->orWhereHas('farmer', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
-                    $q->orWhere('email', 'LIKE', '%' . $term . '%');
                     $q->orWhere('id_number', 'LIKE', '%' . $term . '%');
                     $q->orWhere('phone_number', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('riskLevel', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('alias', 'LIKE', '%' . $term . '%');
                 });
             });
         })->get();
@@ -201,7 +234,7 @@ class CoffeePlotController extends Controller
         return response($response, 200);
     }
 
-        
+
     /**
      * locationsItem
      */

@@ -23,16 +23,31 @@ use App\Mail\AlertMail;
 use App\Imports\ImportRegisteredFarmer;
 use Maatwebsite\Excel\Facades\Excel;
 // use Maatwebsite\Excel\Excel;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
 
-class FarmerController extends Controller
+class FarmerController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'adminonly',
+        ];
+    }
+
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        return Farmer::orderBy('name', 'asc')->paginate(10);
+        return Farmer::with(['county','subCounty','ward'])->orderBy('name', 'asc')->paginate(10);
     }
 
     /**
@@ -44,47 +59,13 @@ class FarmerController extends Controller
             'name' => 'required|string',
             'email' => 'required|email|unique:farmers',
             'role_id' => 'required|integer',
-            'password' => 'required|string|min:8',
         ]);
 
-        // OTP
-        $verification_code = rand(1000,9999);
-        $otp_code = rand(100000, 999999);
-        $mPassword = $fields['password'];
         $item = Farmer::create([
             'name' => $fields['name'],
             'email' => $fields['email'],
             'role_id' => $fields['role_id'],
-            'password' => Hash::make($mPassword),
-            'verification_code' => $verification_code,
-            'otp_code' => $otp_code,
-            'otp_expires_at' => now()->addMinutes(5),
-            'remember_token' => Str::random(50),
         ]);
-
-        // Notification
-        $email = $fields['email'];
-        $subject = 'Account Registration and Login Details';
-        $message = "<div>
-            <p>Your account has been created successfully.</p>
-            <p>
-                <strong>Email:</strong> {$email} <br>
-                <strong>Verification Code:</strong> {$verification_code} <br>
-                <strong>OTP:</strong> {$otp_code} <br>
-                <strong>Default Password:</strong> {$mPassword} <br>
-            </p>
-            <p>Please log in and change your default password immediately.</p>
-        </div>";
-        $data = array(
-            'name' =>  $fields['name'],
-            'subject' => $subject,
-            'url' => config('app.url').'/#/auth/login',
-            'btn-text' => 'Login',
-            'message' => $message,
-            'file' => null,
-            'file_name' => null
-        );
-        Mail::to($email)->send(new AlertMail($data));
 
         $response = [
             'status' => 'success',
@@ -99,7 +80,7 @@ class FarmerController extends Controller
      */
     public function show(string $id)
     {
-        return Farmer::with(['role','status'])->find($id);
+        return Farmer::with(['grower','growerType','county','subCounty','ward'])->find($id);
     }
 
     /**
@@ -111,46 +92,13 @@ class FarmerController extends Controller
             'name' => 'required|string',
             'email' => 'required|string|unique:farmers,email,'.$id,
             'role_id' => 'required|integer',
-            'status_id' => 'required|integer',
-            'password' => 'required_if:reset_password,true|nullable|string|min:8',
-            'reset_password' => 'required|boolean',
         ]);
 
         $item = Farmer::where('id', $id)->update([
             'name' => $fields['name'],
             'email' => $fields['email'],
             'role_id' => $fields['role_id'],
-            'status_id' => $fields['status_id'],
         ]);
-
-        $resetPassword = $fields['reset_password'];
-        if($resetPassword==true){
-            $mPassword = $fields['password'];
-            $item = Farmer::find($id);
-            $item->password = Hash::make($mPassword);
-            $item->save();
-            // Notification
-            $email = $fields['email'];
-            $subject = 'Updated Account Details';
-            $message = "<div>
-                <p>Your account has been updated successfully.</p>
-                <p>
-                    <strong>Email:</strong> {$email} <br>
-                    <strong>Updated Password:</strong> {$mPassword} <br>
-                </p>
-                <p>Please log in using your updated credentials.</p>
-            </div>";
-            $data = array(
-                'name' =>  $fields['name'],
-                'subject' => $subject,
-                'url' => config('app.url').'/#/auth/login',
-                'btn-text' => 'Login',
-                'message' => $message,
-                'file' => null,
-                'file_name' => null
-            );
-            Mail::to($email)->send(new AlertMail($data));
-        }
 
         $response = [
             'status' => 'success',
@@ -188,7 +136,7 @@ class FarmerController extends Controller
         ]);
 
         $term = $fields['search_term'];
-        $items = Farmer::with(['role','growerType','grower','farmers','status'])->where(function($query) use($term){
+        $items = Farmer::with(['county','subCounty','ward'])->where(function($query) use($term){
             $query->where('name','LIKE','%'.$term.'%');
             $query->orWhere('id_number','LIKE','%'.$term.'%');
             $query->orWhere('email','LIKE','%'.$term.'%');
@@ -221,26 +169,20 @@ class FarmerController extends Controller
      */
     public function unpaginatedItems()
     {
-        $roles = Role::orderBy('id', 'asc')->get();
-        $user_statuses = UserStatus::orderBy('id', 'asc')->get();
         $countries = Country::orderBy('id', 'asc')->get();
         $regions = Region::orderBy('id', 'asc')->get();
         $counties = County::orderBy('id', 'asc')->get();
         $sub_counties = SubCounty::orderBy('id', 'asc')->get();
         $wards = Ward::orderBy('id', 'asc')->get();
-        $legal_statuses = LegalStatus::orderBy('id', 'asc')->get();
 
         $response = [
             'status' => 'success',
             'message' => 'Data retrieved successfully',
             'data' => [
-                'roles' => $roles,
-                'user_statuses' => $user_statuses,
                 'countries' => $countries,
                 'counties' => $counties,
                 'regions' => $regions,
                 'sub_counties' => $sub_counties,
-                'legal_statuses' => $legal_statuses,
                 'wards' => $wards,
             ]
         ];

@@ -7,9 +7,24 @@ use Illuminate\Http\Request;
 // Add
 use App\Models\Settings\RoleType;
 use App\Models\Settings\Role;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class RoleController extends Controller
+class RoleController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'adminonly',
+        ];
+    }
+
+
     /**
      * Display a listing of the resource.
      */

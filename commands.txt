@@ -114,16 +114,28 @@ php artisan queue:table
 
 7. Middleware
 i. Create
-php artisan make:middleware AdminsOnly
-php artisan make:middleware MentorsOnly
-php artisan make:middleware AdminOrMentorsOnly
-ii. Assigning Middleware To Routes: Within App\Http\Kernel class
-protected $routeMiddleware = [
+php artisan make:middleware AdminOnly
+php artisan make:middleware InternalOnly
+ii. Register in bootstrap/app.php
+use App\Http\Middleware\AdminOnly;
+use App\Http\Middleware\InternalOnly;
+use Illuminate\Foundation\Configuration\Middleware;
+
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
     //Add
-    'adminonly' => \App\Http\Middleware\AdminsOnly::class,
-    'mentoronly' => \App\Http\Middleware\MentorsOnly::class,
-    'adminormentoronly' => \App\Http\Middleware\AdminOrMentorsOnly::class,
-];
+    'adminonly' => AdminOnly::class,
+    'internalonly' => InternalOnly::class,
+    ]);
+})
+
+iii. Apply to routes
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::get('/admin/dashboard', [DashboardController::class, 'index']);
+});
+
+iv. Then
+php artisan optimize:clear
 
 8. Services
 Under app/Services/ create
@@ -145,7 +157,7 @@ composer dump-autoload
 php artisan package:discover
 php artisan queue:restart
 
-11. Jobs 
+11. Jobs
 php artisan make:job SyncGisCoffeePlotItemsJob
 ===================================./LARAVEL===================================
 

@@ -13,9 +13,22 @@ use App\Models\Others\DealerRegistrationStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProcessDealerRegistrationController extends Controller
+class ProcessDealerRegistrationController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'internalonly',
+        ];
+    }
 
     /**
     * nextPreviousItems

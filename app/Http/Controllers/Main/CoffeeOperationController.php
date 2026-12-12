@@ -30,8 +30,11 @@ class CoffeeOperationController extends Controller
      */
     public function index()
     {
-        // return CoffeeOperation::with(['user','stage','batch','batch.parentBatches.deliveries.plot'])->orderBy('created_at', 'desc')->paginate(10);
-        return CoffeeOperation::with(['user','stage','batch.status', 'batch.parentBatches.deliveries.plot','coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
+        $mCurrentUser = auth()->user();
+        $mCurrentUser?->load('role');
+        return CoffeeOperation::with(['grower','factory','stage','batch.status', 'batch.parentBatches.deliveries.plot','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+          $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
+        )->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -41,7 +44,8 @@ class CoffeeOperationController extends Controller
     {
         $fields = $request->validate([
             // Common
-            'user_id' => 'required|string',
+            'grower_id' => 'required|string',
+            'factory_id' => 'required|string',
             'stage_id' => 'required|integer',
             // Aggregation
             'coffee_form_id' => 'required|integer',
@@ -52,7 +56,7 @@ class CoffeeOperationController extends Controller
             'input_weight' => 'required|numeric',
             'moisture_content' => 'nullable|numeric',
             // Processing
-            'factory_id' => 'nullable|required_if:stage_id,2|string',
+            // 'factory_id' => 'nullable|required_if:stage_id,2|string',
             // Milling
             'miller_id' => 'nullable|required_if:stage_id,3|string',
             'mill_movement_permit_id' => 'nullable|required_if:stage_id,3|string',
@@ -69,12 +73,13 @@ class CoffeeOperationController extends Controller
         // $mCurrentUser = auth()->user();
         $mStage = CoffeeOperationStage::find($fields['stage_id']);
         $nextNumber = CoffeeOperation::withTrashed()->count()+1;
-        $mTransactionNumber = $mStage->abbreviation.'-'.date('Y').'-'.$nextNumber;
+        $mOperationNumber = $mStage->abbreviation.'-'.date('Y').'-'.$nextNumber;
         $mTraceabilityMark = 'NCIS-'.date('Y').'-'.sprintf('%06d', $nextNumber);
         $item = CoffeeOperation::create([
-            'transaction_number' => $mTransactionNumber,
+            'operation_number' => $mOperationNumber,
             'traceability_mark' => $mTraceabilityMark,
-            'user_id' => $fields['user_id'],
+            'grower_id' => $fields['grower_id'],
+            'factory_id' => $fields['factory_id'],
             'stage_id' => $fields['stage_id'],
             'coffee_form_id' => $fields['coffee_form_id'],
         ]);
@@ -83,13 +88,14 @@ class CoffeeOperationController extends Controller
         $mBatchNumber = $mStage->abbreviation.'-'.date('Y').'-'.$nextNumber;
         $mItem = CoffeeBatch::create([
             'operation_id' => $item->id,
-            'user_id' => $fields['user_id'],
+            'grower_id' => $fields['grower_id'],
+            'factory_id' => $fields['factory_id'],
             'batch_number' => $mBatchNumber,
             'stage_id' => $mStage->id,
             'coffee_form_id' => $fields['coffee_form_id'],
             'input_weight' => $fields['input_weight'],
             // Processing
-            'factory_id' => $fields['factory_id'],
+            // 'factory_id' => $fields['factory_id'],
             // Milling
             'miller_id' => $fields['miller_id'],
             'mill_movement_permit_id' => $fields['mill_movement_permit_id'],
@@ -136,11 +142,11 @@ class CoffeeOperationController extends Controller
                 if($mCoffeeFormId!=null && ($mCoffeeFormId==2 || $mCoffeeFormId==3)){
                     $mStage = CoffeeOperationStage::find($mStage->id+1);//Processing
                     $currentNumber = CoffeeOperation::withTrashed()->count();
-                    $mTransactionNumber = $mStage->abbreviation.'-'.date('Y').'-'.$currentNumber;
+                    $mOperationNumber = $mStage->abbreviation.'-'.date('Y').'-'.$currentNumber;
                     $mTraceabilityMark = 'NCIS-'.date('Y').'-'.sprintf('%06d', $currentNumber);
                     // Update
                     $item->update([
-                        'transaction_number' => $mTransactionNumber,
+                        'operation_number' => $mOperationNumber,
                         'traceability_mark' => $mTraceabilityMark,
                         'stage_id' => $mStage->id,
                         'coffee_form_id' => $mCoffeeFormId,
@@ -257,16 +263,24 @@ class CoffeeOperationController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = CoffeeOperation::with(['user','stage','batch.parentBatches.deliveries.plot'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
-                $q->where('user_id', $mCurrentUser->id)
+        $items = CoffeeOperation::with(['grower','factory','stage','batch.parentBatches.deliveries.plot'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+                $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
             )->where(function($query) use($term){
             $query->where('traceability_mark','LIKE','%'.$term.'%');
-            $query->orWhere('transaction_number','LIKE','%'.$term.'%');
+            $query->orWhere('operation_number','LIKE','%'.$term.'%');
             $query->orWhere('weight','LIKE','%'.$term.'%');
-            $query->orWhereHas('user', function($q) use ($term) {
+            $query->orWhereHas('grower', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
                     $q->orWhere('email', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('phone_number', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('factory', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('email', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('phone_number', 'LIKE', '%' . $term . '%');
                 });
             });
             $query->orWhereHas('stage', function($q) use ($term) {
@@ -292,7 +306,7 @@ class CoffeeOperationController extends Controller
 
         $response = [
             'status' => 'success',
-            'message' => 'Transactions search complete',
+            'message' => 'Operations search complete',
             'data' => $items
         ];
 
@@ -324,13 +338,13 @@ class CoffeeOperationController extends Controller
         // $movement_permits = MovementPermit::orderBy('id', 'asc')->get();
         $mill_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
-        })->where('type_id',4)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved    
+        })->where('type_id',4)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved
         $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
-        })->where('type_id',5)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved    
+        })->where('type_id',5)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved
         $trading_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
-        })->whereIn('type_id', [1, 2, 3])->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CBKApproved    
+        })->whereIn('type_id', [1, 2, 3])->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CBKApproved
         $coffee_trading_methods = CoffeeTradingMethod::orderBy('name','asc')->get();
         $coffee_harvest_seasons = CoffeeHarvestSeason::orderBy('id','asc')->get();
         $coffee_milling_classes = CoffeeMillingClass::orderBy('created_at','asc')->get();
@@ -416,11 +430,11 @@ class CoffeeOperationController extends Controller
 
         $item = CoffeeOperation::with(['batch'])->find($id);
         // return $item;
-        $mBatch = $item->batch;        
-        $coffee_batches = null;        
+        $mBatch = $item->batch;
+        $coffee_batches = null;
         if($mBatch){
             $coffee_batches = CoffeeBatch::with('user')->where('miller_id', $mMillerId)->where('stage_id', $mBatch->stage_id)->where('status_id', 1)->get();
-        } 
+        }
         if(!$coffee_batches || $coffee_batches->isEmpty() || $coffee_batches->count() <= 1){
             $response = [
                 'status' => 'failed',
@@ -428,7 +442,7 @@ class CoffeeOperationController extends Controller
                 'data' => $item
             ];
             return response($response, 200);
-        }          
+        }
         return $coffee_batches;
     }
 
@@ -629,7 +643,7 @@ class CoffeeOperationController extends Controller
                 $mBulkMillingConsent = time().uniqid().'.'.$request->bulk_milling_consent->extension();
                 $request->bulk_milling_consent->storeAs($path_uploads, $mBulkMillingConsent, 'public');
             }
-            // $mBatches = $fields['batches'];        
+            // $mBatches = $fields['batches'];
             $mBatches = json_decode($fields['batches'],true);
             if(!empty($mBatches) && is_array($mBatches)){
                 foreach($mBatches as $mBatch){
@@ -638,7 +652,7 @@ class CoffeeOperationController extends Controller
                         $path_downloads = config('app.paths.file_download');
                         $file_url = public_path($path_downloads.$mItem->bulk_milling_consent);
                         if(File::exists($file_url)){File::delete($file_url);
-                        // Update 
+                        // Update
                         $mItem->update([
                             'milling_type_id' => $fields['milling_type_id'],
                             'outturn_number' => $fields['outturn_number'],
@@ -665,7 +679,7 @@ class CoffeeOperationController extends Controller
                             'NL_percentage_of_total' => $fields['NL_percentage_of_total'],
                             'RH_percentage_of_total' => $fields['RH_percentage_of_total'],
                             'total_percentage_of_total_milled' => $fields['total_percentage_of_total_milled'],
-                            // Bags 
+                            // Bags
                             'AA_bags' => $fields['AA_bags'],
                             'AB_bags' => $fields['AB_bags'],
                             'PB_bags' => $fields['PB_bags'],
@@ -694,7 +708,7 @@ class CoffeeOperationController extends Controller
                             'NH_class_id' => $fields['NH_class_id'],
                             'NL_class_id' => $fields['NL_class_id'],
                             'RH_class_id' => $fields['RH_class_id'],
-                            // Others 
+                            // Others
                             'bulked_milled' =>true,
                             'status_id' => 2,
                         ]);
@@ -729,7 +743,7 @@ class CoffeeOperationController extends Controller
                     'NL_percentage_of_total' => $fields['NL_percentage_of_total'],
                     'RH_percentage_of_total' => $fields['RH_percentage_of_total'],
                     'total_percentage_of_total_milled' => $fields['total_percentage_of_total_milled'],
-                    // Bags 
+                    // Bags
                     'AA_bags' => $fields['AA_bags'],
                     'AB_bags' => $fields['AB_bags'],
                     'PB_bags' => $fields['PB_bags'],
@@ -758,13 +772,13 @@ class CoffeeOperationController extends Controller
                     'NH_class_id' => $fields['NH_class_id'],
                     'NL_class_id' => $fields['NL_class_id'],
                     'RH_class_id' => $fields['RH_class_id'],
-                    // Others 
+                    // Others
                     'bulked_milled' =>false,
                     'status_id' => 2,
                 ]);
-            }            
-        } 
-               
+            }
+        }
+
         // update
         $item->update([
             'outturn_number' => $fields['outturn_number'],

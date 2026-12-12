@@ -27,7 +27,11 @@ class CoffeeDeliveryController extends Controller
      */
     public function index()
     {
-        return CoffeeDelivery::with(['grower','factory','farmer', 'coffeeForm'])->orderBy('created_at', 'desc')->paginate(10);
+        $mCurrentUser = auth()->user();
+        $mCurrentUser?->load('role');
+        return CoffeeDelivery::with(['grower','factory','farmer', 'coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+          $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
+        )->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
@@ -184,7 +188,7 @@ class CoffeeDeliveryController extends Controller
         return response($response, 200);
     }
 
-    
+
     /**
      * unpaginatedItems
      */
@@ -246,7 +250,7 @@ class CoffeeDeliveryController extends Controller
     }
 
 
-        
+
     /**
      * generateReceiptPdf
      */

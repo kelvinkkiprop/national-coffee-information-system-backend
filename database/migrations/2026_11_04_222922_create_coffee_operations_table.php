@@ -14,9 +14,10 @@ return new class extends Migration
         Schema::create('coffee_operations', function (Blueprint $table) {
             // $table->id();
             $table->uuid('id')->primary();
-            $table->uuid('user_id')->nullable();
+            $table->uuid('grower_id')->nullable();
+            $table->uuid('factory_id')->nullable();
             $table->string('traceability_mark')->nullable();
-            $table->string('transaction_number')->unique();
+            $table->string('operation_number')->unique();
             $table->unsignedBigInteger('stage_id')->default(1);
             $table->integer('coffee_form_id')->nullable();
             $table->decimal('weight')->nullable();

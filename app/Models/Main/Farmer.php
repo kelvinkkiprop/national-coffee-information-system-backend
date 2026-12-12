@@ -8,12 +8,8 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 // Add
-use App\Models\Main\UserDealershipService;
-use App\Models\Settings\Role;
-use App\Models\Settings\Profile;
-use App\Models\Settings\CommitteeMember;
+use App\Models\User;
 use App\Models\Others\UserStatus;
-use App\Models\Others\DealerRegistrationStatus;
 use App\Models\Others\GrowerType;
 use App\Models\Others\Country;
 use App\Models\Others\Region;
@@ -73,6 +69,20 @@ class Farmer extends Model
         'status_id',
     ];
 
+
+    /**
+     * grower
+     */
+    public function grower(){
+        return $this->hasOne(User::class, 'id', 'grower_id');
+    }
+
+    /**
+     * growerType
+     */
+    public function growerType(){
+        return $this->hasOne(GrowerType::class, 'id', 'grower_type_id');
+    }
 
     /**
      * country

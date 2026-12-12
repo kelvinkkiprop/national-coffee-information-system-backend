@@ -13,9 +13,23 @@ use App\Models\Others\LicenseStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProcessLicenseController extends Controller
+class ProcessLicenseController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'internalonly',
+        ];
+    }
+
 
     /**
     * nextPreviousItems

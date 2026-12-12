@@ -35,14 +35,15 @@ class CoffeeOperation extends Model
     */
     protected $fillable = [
         'id',
-        'user_id',
+        'grower_id',
+        'factory_id',
         'traceability_mark',
-        'transaction_number',
+        'operation_number',
         'coffee_form_id',
         'stage_id',
         'weight',
 
-        // Others 
+        // Others
         'outturn_number',
         'bulk_outturn_number',
         'remarks',
@@ -54,10 +55,17 @@ class CoffeeOperation extends Model
 
 
     /**
-     * user
+     * grower
      */
-    public function user(){
-        return $this->hasOne(User::class, 'id', 'user_id');
+    public function grower(){
+        return $this->hasOne(User::class, 'id', 'grower_id');
+    }
+
+    /**
+     * factory
+     */
+    public function factory(){
+        return $this->hasOne(User::class, 'id', 'factory_id');
     }
 
     /**

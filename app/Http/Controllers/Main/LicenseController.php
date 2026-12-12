@@ -30,14 +30,11 @@ class LicenseController extends Controller
      */
     public function index()
     {
-        $mCurrentUser= auth()->user();
+        $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
-        // return $mCurrentUser->role?->type_id;
-        if($mCurrentUser->role?->type_id==1){
-            return License::with(['user','type','issuingBody','category','status','payment.status'])->orderBy('created_at', 'desc')->paginate(10);
-        }else{
-            return License::with(['user','type','issuingBody','category','status','payment.status'])->where('user_id', $mCurrentUser->id)->orderBy('created_at', 'desc')->paginate(10);
-        }
+        return License::with(['user','type','issuingBody','category','status','payment.status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+          $q->where('user_id', $mCurrentUser->id)
+        )->paginate(10);
     }
 
     /**

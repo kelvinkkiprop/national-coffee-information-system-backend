@@ -12,9 +12,23 @@ use App\Models\Others\MovementPermitStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProcessMovementPermitController extends Controller
+class ProcessMovementPermitController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'internalonly',
+        ];
+    }
+
 
     /**
     * nextPreviousItems

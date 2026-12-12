@@ -21,9 +21,24 @@ use App\Models\Others\LegalStatus;
 // Notifications
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AlertMail;
+// import
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class UserController extends Controller
+class UserController extends Controller implements HasMiddleware
 {
+
+    /**
+     * middleware
+     */
+    public static function middleware(): array
+    {
+        return [
+            'adminonly',
+            // 'adminonly' => new Middleware('admin', only: ['index', 'store', 'update', 'destroy'], except: ['show']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */

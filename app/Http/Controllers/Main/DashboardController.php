@@ -35,7 +35,7 @@ class DashboardController extends Controller
             'my_movement_permits' => MovementPermit::where('user_id', $mCurrentUser->id)->count(),
             'my_payments' => Payment::where('user_id', $mCurrentUser->id)->where('status_id',2)->sum('amount'),
             'my_exams' => MovementPermit::where('user_id', $mCurrentUser->id)->count(),
-            'my_recent_movement_permits' => MovementPermit::with('status')->where('user_id', $mCurrentUser->id)->orderBy('id', 'desc')->limit(5)->get(),
+            'my_recent_movement_permits' => MovementPermit::with(['status','issuingBody'])->where('user_id', $mCurrentUser->id)->orderBy('id', 'desc')->limit(5)->get(),
             // Also
             'total_farmers' => Farmer::count(),
             'total_plots' => CoffeePlot::count(),

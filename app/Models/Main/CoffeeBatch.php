@@ -40,7 +40,9 @@ class CoffeeBatch extends Model
     */
     protected $fillable = [
         'id',
-        'user_id',
+        'grower_id',
+        'factory_id',
+
         'stage_id',
         'phase_id',
         'batch_number',
@@ -53,7 +55,6 @@ class CoffeeBatch extends Model
         // Aggregation
         'harvest_season_id',
         // Processing
-        'factory_id',
         'processing_method_id',
         'processing_type_id',
         'parchment_1',
@@ -170,14 +171,21 @@ class CoffeeBatch extends Model
             $path = config('app.asset_url').config('app.paths.file_download');
             return $path.$value;
         }
-    }    
+    }
 
 
     /**
-     * user
+     * grower
      */
-    public function user(){
-        return $this->hasOne(User::class, 'id', 'user_id');
+    public function grower(){
+        return $this->hasOne(User::class, 'id', 'grower_id');
+    }
+
+    /**
+     * factory
+     */
+    public function factory(){
+        return $this->hasOne(User::class, 'id', 'factory_id');
     }
 
     /**
