@@ -27,11 +27,8 @@ class UserSeeder extends Seeder
             ["id"=>Str::uuid(), "name"=>"Finance Officer","email"=>"finance1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>7, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
             ["id"=>Str::uuid(), "name"=>"Regional Officers","email"=>"regional1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>8, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
             ["id"=>Str::uuid(), "name"=>"Chief Executive Officer","email"=>"ceo1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>9, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
-            ["id"=>Str::uuid(), "name"=>"Coffee Grower(1)","email"=>"grower1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>10, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
-            ["id"=>Str::uuid(), "name"=>"Coffee Grower(2)","email"=>"grower2@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>10, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
             ["id"=>Str::uuid(), "name"=>"Registered Dealer","email"=>"dealer1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>10, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
-            ["id"=>Str::uuid(), "name"=>"Co-operative Society","email"=>"csociety1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>10, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
-            ["id"=>Str::uuid(), "name"=>"Farmer Grower","email"=>"farmer1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>11, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
+            ["id"=>Str::uuid(), "name"=>"Coffee Factory","email"=>"factory1@konza.go.ke","password"=>Hash::make("Incorrect"),"role_id"=>10, "email_verified_at"=>now(),"remember_token"=>Str::random(50),"created_at"=>now()],
         ];
         User::insert($items);
     }

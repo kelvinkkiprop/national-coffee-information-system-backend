@@ -34,8 +34,7 @@ class UserController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            'adminonly',
-            // 'adminonly' => new Middleware('admin', only: ['index', 'store', 'update', 'destroy'], except: ['show']),
+            'adminonly' => new Middleware('adminonly', only: ['index', 'store', 'update', 'destroy', 'searchItems'], except: ['unpaginatedItems', 'profileItem', 'filterCounties', 'filterSubCounties', 'filterWards']),
         ];
     }
 
