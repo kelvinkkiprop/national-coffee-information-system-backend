@@ -430,16 +430,16 @@ class DealerRegistrationController extends Controller
     public function unpaginatedItems()
     {
         $mCurrentUser= auth()->user();
+        $mDealersIDs = UserDealershipService::where('category_id', 2)->pluck('user_id');//Grower
+
         $users = User::when($mCurrentUser->role_id != 1, function ($query) use ($mCurrentUser) {
-            $query->where('user_id', $mCurrentUser->id);
+            $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
-        $dealership_categories = DealershipCategory::orderBy('id', 'asc')->get();
         $user_statuses = DealerRegistrationStatus::orderBy('id', 'asc')->get();
-        $cooperative_societies = User::when($mCurrentUser->role_id != 1, function ($query) use ($mCurrentUser) {
-            $query->where('user_id', $mCurrentUser->id);
+        $dealership_categories = DealershipCategory::orderBy('id', 'asc')->get();
+        $cooperative_societies = User::whereIn('id', $mDealersIDs)->when($mCurrentUser->role_id != 1, function($query) use($mCurrentUser) {
+            $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
-        $mDealersIDs = UserDealershipService::where('category_id', 13)->pluck('user_id');//Grower
-        $cooperative_societies = User::where('role_id', 34)->whereIn('id', $mDealersIDs)->orderBy('name', 'asc')->get();
 
         $response = [
             'status' => 'success',
