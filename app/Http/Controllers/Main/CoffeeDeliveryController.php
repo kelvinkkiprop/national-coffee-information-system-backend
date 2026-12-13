@@ -201,10 +201,10 @@ class CoffeeDeliveryController extends Controller
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $coffee_forms = CoffeeForm::where('id','<',4)->orderBy('id', 'asc')->get();
         $mGrowersIDs = UserDealershipService::where('category_id', 2)->where('status_id', 2)->pluck('user_id');
-        $growers = User::where('role_id', 10)->whereIn('id', $mGrowersIDs)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        $growers = User::where('role_id', 10)->whereIn('id', $mGrowersIDs)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
             $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
-        $factories = User::where('role_id', 11)->where('status_id', 2)->when($mCurrentUser->role_id!=1, function($query) {
+        $factories = User::where('role_id', 11)->where('status_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
             $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
 
