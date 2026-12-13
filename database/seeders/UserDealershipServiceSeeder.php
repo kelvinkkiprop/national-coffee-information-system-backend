@@ -31,7 +31,7 @@ class UserDealershipServiceSeeder extends Seeder
             $mExpiryDate = (now()->gt(Carbon::create(now()->year, 6, 30)) ? now()->addYear() : now())->setMonth(6)->endOfMonth();//30thJuneOfCurrentOrNextIfPast1JulyCurrentYear
             // Update
             $item->status_id = 4; // Approved
-            $item->effective_date = $mExpiryDate->copy()->addDay()->startOfDay()->format('Y-m-d');
+            $item->effective_date = $mExpiryDate->copy()->subYear()->addDay(1)->format('Y-m-d');
             $item->expiry_date = $mExpiryDate->format('Y-m-d');
             $item->save();
 

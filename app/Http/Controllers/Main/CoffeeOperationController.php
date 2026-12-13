@@ -45,7 +45,7 @@ class CoffeeOperationController extends Controller
         $fields = $request->validate([
             // Common
             'grower_id' => 'required|string',
-            'factory_id' => 'required|string',
+            // 'factory_id' => 'required|string',
             'stage_id' => 'required|integer',
             // Aggregation
             'coffee_form_id' => 'required|integer',
@@ -56,7 +56,7 @@ class CoffeeOperationController extends Controller
             'input_weight' => 'required|numeric',
             'moisture_content' => 'nullable|numeric',
             // Processing
-            // 'factory_id' => 'nullable|required_if:stage_id,2|string',
+            'factory_id' => 'nullable|required_if:stage_id,2|string',
             // Milling
             'miller_id' => 'nullable|required_if:stage_id,3|string',
             'mill_movement_permit_id' => 'nullable|required_if:stage_id,3|string',
@@ -89,13 +89,13 @@ class CoffeeOperationController extends Controller
         $mItem = CoffeeBatch::create([
             'operation_id' => $item->id,
             'grower_id' => $fields['grower_id'],
-            'factory_id' => $fields['factory_id'],
+            // 'factory_id' => $fields['factory_id'],
             'batch_number' => $mBatchNumber,
             'stage_id' => $mStage->id,
             'coffee_form_id' => $fields['coffee_form_id'],
             'input_weight' => $fields['input_weight'],
             // Processing
-            // 'factory_id' => $fields['factory_id'],
+            'factory_id' => $fields['factory_id'],
             // Milling
             'miller_id' => $fields['miller_id'],
             'mill_movement_permit_id' => $fields['mill_movement_permit_id'],
@@ -196,7 +196,7 @@ class CoffeeOperationController extends Controller
     public function show(string $id)
     {
         return CoffeeOperation::with([
-            'user',
+            'grower',
             'stage',
             'batch.movementPermit',
             'batch.coffeeForm',
@@ -391,9 +391,12 @@ class CoffeeOperationController extends Controller
         $coffee_deliveries = null;
         $coffee_batches = null;
         if($stage_id==1){//Aggregation
-            $coffee_deliveries = CoffeeDelivery::with(['coffeeForm'])->where('user_id', $dealer_id)->where('batch_id', null)->orderBy('created_at', 'desc')->get();
+            $coffee_deliveries = CoffeeDelivery::with(['coffeeForm','factory'])->where('grower_id', $dealer_id)->where('batch_id', null)->orderBy('created_at', 'desc')->get();
         }else{//Milling/Warehouse/Dispatch
-            $coffee_batches = CoffeeBatch::with('coffeeForm')->where('stage_id', $stage_id-1)->where('parent_batch_id', null)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
+            $coffee_batches = CoffeeBatch::with(['coffeeForm','grower'])->where('stage_id', $stage_id-1)->where('parent_batch_id', null)
+            ->when($stage_id-1!=3, function($query) use($dealer_id){//!Milling
+                $query->where('grower_id', $dealer_id);
+            })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
                 $query->where('user_id', $mCurrentUser->id);
             })->orderBy('created_at', 'desc')->get();
         }
@@ -433,7 +436,7 @@ class CoffeeOperationController extends Controller
         $mBatch = $item->batch;
         $coffee_batches = null;
         if($mBatch){
-            $coffee_batches = CoffeeBatch::with('user')->where('miller_id', $mMillerId)->where('stage_id', $mBatch->stage_id)->where('status_id', 1)->get();
+            $coffee_batches = CoffeeBatch::with('grower')->where('miller_id', $mMillerId)->where('stage_id', $mBatch->stage_id)->where('status_id', 1)->get();
         }
         if(!$coffee_batches || $coffee_batches->isEmpty() || $coffee_batches->count() <= 1){
             $response = [
