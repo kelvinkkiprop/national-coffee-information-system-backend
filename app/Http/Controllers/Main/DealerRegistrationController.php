@@ -34,9 +34,9 @@ class DealerRegistrationController extends Controller
         $mCurrentUser = auth()->user();
         $mCurrentUser->loadMissing('role');
 
-        return DealerRegistration::with(['user', 'status','dealershipServices'])->when($mCurrentUser->role?->type_id != 1, fn($query) =>
-            $query->where('user_id', $mCurrentUser->id)
-        )->latest()->paginate(10);
+        return DealerRegistration::with(['user', 'status','dealershipServices'])->when($mCurrentUser->role?->type_id != 1, function($query) use($mCurrentUser){
+            $query->where('user_id', $mCurrentUser->id);
+        })->latest()->paginate(10);
     }
 
     /**
@@ -401,7 +401,7 @@ class DealerRegistrationController extends Controller
                     $q->orWhere('email', 'LIKE', '%' . $term . '%');
                 });
             });
-            // $query->orWhereHas('dealershipServices', function($q) use ($term) {                
+            // $query->orWhereHas('dealershipServices', function($q) use ($term) {
             //     $q->where(function($q) use ($term) {
             //         $q->where('category_id', 'LIKE', '%' . $term . '%');
             //         $q->orWhere('id', 'LIKE', '%' . $term . '%');
