@@ -462,7 +462,7 @@
                             <div class="my-4">
                                 <div class="alert alert-success1 text-justify">
                                     <p class="m-1 text-dark">
-                                        <b class="text-1 text-capitalize">{{ $item->user?->name }}</b> is hereby authorized to move <b>{{ $item->type?->name }}</b> from <b class="text-success1">{{$item->origin }}</b> to
+                                        <b class="text-1 text-capitalize">{{ $item->user?->name }}</b> is hereby authorized to move <b>{{ $item->coffeeForm?->name }}</b> from <b class="text-success1">{{$item->origin }}</b> to
                                         <b class="text-success1">{{ $item->destination }}</b>, starting from <b class="text-success1">{{ Carbon\Carbon::parse($item->effective_date)->format('l, jS F Y') }}</b>.
                                     </p>
                                 </div>
