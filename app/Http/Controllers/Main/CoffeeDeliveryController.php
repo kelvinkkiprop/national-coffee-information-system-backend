@@ -228,7 +228,7 @@ class CoffeeDeliveryController extends Controller
     public function filterFactories($id)
     {
         $mCurrentUser=auth()->user();
-        $factories = User::where('role_id', 11)->where('grower_id', $id)->where('status_id', 2)->when($mCurrentUser->role_id!=1, function($query) {
+        $factories = User::where('role_id', 11)->where('grower_id', $id)->where('status_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
             $query->where('id', $mCurrentUser->id);
         })->orderBy('name', 'asc')->get();
         return $factories;
