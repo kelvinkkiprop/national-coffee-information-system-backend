@@ -397,7 +397,7 @@ class CoffeeOperationController extends Controller
             ->when($stage_id-1!=3, function($query) use($dealer_id){//!Milling
                 $query->where('grower_id', $dealer_id);
             })->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
-                $query->where('user_id', $mCurrentUser->id);
+                $query->where('grower_id', $mCurrentUser->id);
             })->orderBy('created_at', 'desc')->get();
         }
 
