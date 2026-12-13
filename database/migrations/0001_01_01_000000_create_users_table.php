@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('id_number')->nullable();
-            $table->integer('role_id')->nullable();
+            $table->integer('role_id')->default(10);//Dealer
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
