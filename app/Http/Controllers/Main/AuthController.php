@@ -103,7 +103,7 @@ class AuthController extends Controller
         $data = array(
             'name' => $user->name,
             'subject' => "Account Registration",
-            'url' => '/#/auth/login',
+            'url' => config('app.url').'/#/auth/login',
             'btn-text' => 'Login',
             'message' => $message,
             'file' => null,
@@ -180,7 +180,7 @@ class AuthController extends Controller
             $data = array(
                 'name' =>  $user->first_name,
                 'subject' => "Password Reset",
-                'url' => '/#/auth/recover-password/'.$user->id,
+                'url' => config('app.url').'/#/auth/recover-password/'.$user->id,
                 'btn-text' => 'Update Password',
                 'message' => $message,
                 'file' => null,
@@ -396,7 +396,7 @@ class AuthController extends Controller
             $data = array(
                 'name' => $user->name,
                 'subject' => "Resent OTP",
-                'url' => config('app.url').'/account/verify-otp',
+                'url' => config('app.url').'/#/account/verify-otp',
                 'btn-text' => 'Verify',
                 'message' => $message,
                 'file' => null,

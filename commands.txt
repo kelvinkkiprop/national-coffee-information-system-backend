@@ -585,7 +585,7 @@ $ sudo mysql -u admin -p OR sudo mysql -p -u admin
 2. Show Database
 $ SHOW DATABASES
 3. Select DB
-$ USE konza_oss_permitting_management_system;
+$ USE national_coffee_information_system;
 
 4. Table Manipulation
 i. Create Column
@@ -593,39 +593,17 @@ ALTER TABLE construction_permits MODIFY COLUMN estimated_project_construction_co
 
 
 ii. Add
-A. construction_permit_statuses
-UPDATE construction_permit_statuses SET id = 6 WHERE id = 5;
-UPDATE construction_permit_statuses SET id = 5 WHERE id = 4;
-INSERT INTO construction_permit_statuses (id, name, alias) VALUES (4, 'Professionals Review', 'To Professionals Reviews');
+A. users
+ALTER TABLE users MODIFY role_id BIGINT UNSIGNED NULL DEFAULT 10;
+UPDATE users SET role_id = 10;
 
 B. construction_permits
 ALTER TABLE construction_permits ADD COLUMN landscaping_report LONGTEXT NULL;
-ALTER TABLE construction_permits ADD COLUMN civil_works_design_report LONGTEXT NULL;
-ALTER TABLE construction_permits ADD COLUMN water_and_sanitation_designs_report LONGTEXT NULL;
-ALTER TABLE construction_permits ADD COLUMN application_number VARCHAR(255) NULL UNIQUE;
-ALTER TABLE construction_permits CHANGE other_necessary_drawings other_relevant_documents TEXT NULL;
-ALTER TABLE construction_permits CHANGE signage_design site_access_plan TEXT NULL;
-ALTER TABLE construction_permits CHANGE permit permit TEXT NULL;
-ALTER TABLE construction_permits CHANGE letter_of_no_objection board_resolutions TEXT NULL;
+
 
 ALTER TABLE `construction_permits`
 ADD COLUMN `architect_reviewer_id` TEXT NULL,
 ADD COLUMN `architect_status_id` INT NULL,
-
-ADD COLUMN `structural_engineer_reviewer_id` TEXT NULL,
-ADD COLUMN `structural_engineer_status_id` INT NULL,
-
-ADD COLUMN `electrical_engineer_reviewer_id` TEXT NULL,
-ADD COLUMN `electrical_engineer_status_id` INT NULL,
-
-ADD COLUMN `ict_engineer_reviewer_id` TEXT NULL,
-ADD COLUMN `ict_engineer_status_id` INT NULL,
-
-ADD COLUMN `mechanical_engineer_reviewer_id` TEXT NULL,
-ADD COLUMN `mechanical_engineer_status_id` INT NULL,
-
-ADD COLUMN `environment_officer_reviewer_id` TEXT NULL,
-ADD COLUMN `environment_officer_status_id` INT NULL,
 
 ADD COLUMN `streetscape_engineer_reviewer_id` TEXT NULL,
 ADD COLUMN `streetscape_engineer_status_id` INT NULL,
