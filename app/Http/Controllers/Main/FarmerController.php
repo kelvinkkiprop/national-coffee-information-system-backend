@@ -144,13 +144,13 @@ class FarmerController extends Controller implements HasMiddleware
             $query->orWhereHas('grower', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
-                    $q->orWhere('alias', 'LIKE', '%' . $term . '%');
+                    // $q->orWhere('alias', 'LIKE', '%' . $term . '%');
                 });
             });
             $query->orWhereHas('growerType', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
-                    $q->orWhere('alias', 'LIKE', '%' . $term . '%');
+                    // $q->orWhere('alias', 'LIKE', '%' . $term . '%');
                 });
             });
         })->get();
