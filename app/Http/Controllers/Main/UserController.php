@@ -312,7 +312,7 @@ class UserController extends Controller implements HasMiddleware
             'building_name' => $fields['building_name'],
             'plot_number' => $fields['plot_number'],
             'status_id' => 2,//Active
-        ]);
+        ])->load(['role', 'status', 'committees']);
 
         $response = [
             'status' => 'success',
