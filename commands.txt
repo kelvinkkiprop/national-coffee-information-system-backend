@@ -280,6 +280,10 @@ stdout_logfile=/var/www/html/national-coffee-information-system-backend/storage/
 
 - Press ESC
 - Then :wq
+sudo systemctl stop apache2
+sudo systemctl start apache2
+sudo systemctl reload apache2
+
 sudo supervisorctl reread
 sudo supervisorctl update
 sudo supervisorctl start 'ncis_test:*'
