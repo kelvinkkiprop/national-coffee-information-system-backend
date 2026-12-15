@@ -62,7 +62,7 @@ class ProcessDealerRegistrationController extends Controller implements HasMiddl
         // return $item;
         $item->update([
             'status_id' => $mStatusId,
-            'expiry_date' => $mStatusId==4 ?  Carbon::now()->addYear()->toDateString() : '', //Approved
+            'expiry_date' => $mStatusId==4 ? Carbon::now()->addYear()->format('Y-m-d') : '', //Approved
             // 'remarks' => $fields['remarks'],
         ]);
 
