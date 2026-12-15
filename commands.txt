@@ -322,6 +322,10 @@ sudo supervisorctl update
 sudo supervisorctl start laravel-import-worker:*
 sudo supervisorctl status
 
+sudo systemctl stop apache2
+sudo systemctl start apache2
+sudo systemctl reload apache2
+
 
 
 - Also add supervisor to process jobs in Laravel in Linux Server
