@@ -36,7 +36,7 @@ class MovementPermitController extends Controller
         $mCurrentUser?->load('role');
         return MovementPermit::with(['user','issuingBody','type','county','coffeeSpecies','coffeeForm','status','payment.status'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
           $q->where('user_id', $mCurrentUser->id)
-        )->paginate(10);
+        )->orderBy('created_at','desc')->paginate(10);
     }
 
     /**
