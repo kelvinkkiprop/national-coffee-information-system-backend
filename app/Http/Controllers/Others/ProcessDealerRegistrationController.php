@@ -62,7 +62,7 @@ class ProcessDealerRegistrationController extends Controller implements HasMiddl
         // return $item;
         $item->update([
             'status_id' => $mStatusId,
-            'expiry_date' => $mStatusId==4 ? Carbon::now()->addYear() : '', //Approved
+            'expiry_date' => $mStatusId==4 ? Carbon::now()->addYear()->format('Y-m-d') : '', //Approved
             // 'remarks' => $fields['remarks'],
         ]);
 
@@ -70,9 +70,8 @@ class ProcessDealerRegistrationController extends Controller implements HasMiddl
         $mUser = User::find($item->user_id);
         if($mStatusId==2){//Returned
             $fields = $request->validate([
-                'remarks' => 'string|nullable',
+                'remarks' => 'string|required',
             ]);
-            $mUser = User::find($item->user_id);
             $message = "<div>
                 <p>We regret to inform you that your application has been returned.</p>
                 <p>

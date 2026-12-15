@@ -43,7 +43,7 @@ class UserController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        return User::with(['role','growerType','grower','farmers','status'])->orderBy('name', 'asc')->paginate(10);
+        return User::with(['role','growerType','grower','farmers','status'])->orderBy('created_at', 'desc')->paginate(10);
     }
 
     /**
