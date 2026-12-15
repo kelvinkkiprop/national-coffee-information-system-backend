@@ -136,7 +136,7 @@ class FarmerController extends Controller implements HasMiddleware
         ]);
 
         $term = $fields['search_term'];
-        $items = Farmer::with(['county','subCounty','ward'])->where(function($query) use($term){
+        $items = Farmer::with(['county','subCounty','ward','grower','growerType'])->where(function($query) use($term){
             $query->where('name','LIKE','%'.$term.'%');
             $query->orWhere('id_number','LIKE','%'.$term.'%');
             $query->orWhere('society_name','LIKE','%'.$term.'%');
