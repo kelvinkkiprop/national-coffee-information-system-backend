@@ -14,14 +14,16 @@ use App\Http\Controllers\Main\DealerRegistrationController;
 use App\Http\Controllers\Main\CoffeePlotController;
 use App\Http\Controllers\Main\CoffeeDeliveryController;
 use App\Http\Controllers\Main\CoffeeOperationController;
+use App\Http\Controllers\Main\TraceabilityController;
 use App\Http\Controllers\Main\FarmerController;
 // Settings
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\CommitteeController;
 // Others
+use App\Http\Controllers\Others\ProcessDealerRegistrationController;
 use App\Http\Controllers\Others\ProcessMovementPermitController;
 use App\Http\Controllers\Others\ProcessLicenseController;
-use App\Http\Controllers\Others\ProcessDealerRegistrationController;
+use App\Http\Controllers\Others\ProcessTraceabilitySController;
 
 
 Route::get('/user', function (Request $request) {
@@ -91,6 +93,40 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 });
 Route::post('trace-coffee-operations', [CoffeeOperationController::class, 'traceItem']);
 
+/*
+|======================================================================
+| TraceabilityController
+|======================================================================
+*/
+Route::group(['middleware' => ['auth:sanctum']], function() {
+    Route::resource('traceabilities', TraceabilityController::class);
+    Route::post('search-traceabilities', [TraceabilityController::class, 'searchItems']);
+    Route::get('unpaginated-items-traceabilities', [TraceabilityController::class, 'unpaginatedItems']);
+
+    Route::get('filter-factories-traceabilities/{id}', [TraceabilityController::class, 'filterFactoriesItem']);
+    Route::post('filter-deliveries-and-batches-traceabilities', [TraceabilityController::class, 'filterDeliveriesAndBatchesItem']);
+});
+Route::post('trace-traceabilities', [TraceabilityController::class, 'traceItem']);
+
+
+/*
+|======================================================================
+| ProcessTraceabilitySController
+|======================================================================
+*/
+Route::group(['middleware' => ['auth:sanctum']], function() {
+    Route::post('filter-batches-and-deliveries-traceabilities', [ProcessTraceabilitySController::class, 'filterBatchesAndDeliveriesItem']);
+    Route::get('filter-coffee-processing-method-types/{id}', [ProcessTraceabilitySController::class, 'filterCoffeeProcessingMethodTypesItem']);
+    Route::post('filter-coffee-bulking-milling-batches/{id}', [ProcessTraceabilitySController::class, 'filterBulkingMillingBatchesItem']);
+
+    Route::post('aggregation-traceabilities/{id}', [ProcessTraceabilitySController::class, 'aggregationItem']);
+    Route::post('processing-traceabilities/{id}', [ProcessTraceabilitySController::class, 'processingItem']);
+    Route::post('milling-traceabilities/{id}', [ProcessTraceabilitySController::class, 'millingItem']);
+    Route::post('milling-scheduling-traceabilities/{id}', [ProcessTraceabilitySController::class, 'millingSchedulingItem']);
+    Route::post('warehousing-traceabilities/{id}', [ProcessTraceabilitySController::class, 'warehousingItem']);
+    Route::post('warehousing-scheduling-traceabilities/{id}', [ProcessTraceabilitySController::class, 'warehousingSchedulingItem']);
+    Route::post('dispatching-traceabilities/{id}', [ProcessTraceabilitySController::class, 'dispatchingItem']);
+});
 
 
 /*

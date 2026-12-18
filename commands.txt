@@ -29,7 +29,8 @@ php artisan make:seeder LicenseIssuingBodySeeder
 php artisan make:seeder DealerRegistrationStatusSeeder
 php artisan make:seeder CommitteeSeeder
 php artisan make:seeder CoffeePlotSeeder
-php artisan make:seeder CoffeeOperationStageSeeder
+php artisan make:seeder TraceabilityStageSeeder
+php artisan make:seeder TraceabilityStatusSeeder
 php artisan make:seeder GrowerTypeSeeder
 php artisan make:seeder PlotRiskLevelSeeder
 
@@ -45,13 +46,15 @@ php artisan make:controller Main/PaymentController --api --resource
 php artisan make:controller Main/DealerRegistrationController --api --resource
 php artisan make:controller Main/CoffeePlotController --api --resource
 php artisan make:controller Main/CoffeeDeliveryController --api --resource
-php artisan make:controller Main/CoffeeTransactionController --api --resource
+php artisan make:controller Main/CoffeeOperationController --api --resource
+php artisan make:controller Main/TraceabilityController --api --resource
 php artisan make:controller Main/FarmerController --api --resource
 php artisan make:controller Settings/RoleController --api --resource
 php artisan make:controller Settings/CommitteeController --api --resource
 php artisan make:controller Settings/ProfileController --api --resource
 php artisan make:controller Others/ProcessPermitController
 php artisan make:controller Others/ProcessDealerRegistrationController
+php artisan make:controller Others/ProcessTraceabilitySController
 
 5.Models
 php artisan make:model Main/License -m
@@ -64,6 +67,7 @@ php artisan make:model Main/Tariff -m
 php artisan make:model Main/CoffeePlot -m
 php artisan make:model Main/CoffeeDelivery -m
 php artisan make:model Main/CoffeeOperation -m
+php artisan make:model Main/Traceability -m
 php artisan make:model Main/CoffeeOperationPhase -m
 php artisan make:model Main/CoffeeBatch -m
 php artisan make:model Main/DealerRegistration -m
@@ -92,6 +96,8 @@ php artisan make:model Others/Ward -m
 php artisan make:model Others/LegalStatus -m
 php artisan make:model Others/GrowerType -m
 php artisan make:model Others/CoffeeOperationStage -m
+php artisan make:model Others/TraceabilityStage -m
+php artisan make:model Others/TraceabilityStatus -m
 php artisan make:model Others/MovementPermitStatus -m
 php artisan make:model Others/LicenseStatus -m
 php artisan make:model Others/DealerRegistrationStatus -m
@@ -140,7 +146,10 @@ php artisan optimize:clear
 
 8. Services
 Under app/Services/ create
-VideoCipherService.php
+VideoCipherService.phpphp artisan config:cache
+php artisan route:cache
+php artisan view:clear
+php artisan clear-compiled
 
 9. Commands
 php artisan make:command SendReminders

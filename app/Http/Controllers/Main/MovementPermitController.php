@@ -390,7 +390,7 @@ class MovementPermitController extends Controller
      */
     public function unpaginatedItems()
     {
-        $issuing_bodies = IssuingBody::orderBy('id', 'asc')->get();
+        $issuing_bodies = IssuingBody::whereIn('id',[1,2])->orderBy('id', 'asc')->get();//County&CoffeeBoard
         $movement_permit_types = MovementPermitType::orderBy('id', 'asc')->get();
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $coffee_forms = CoffeeForm::orderBy('id', 'asc')->get();

@@ -17,7 +17,7 @@ class CoffeeHarvestSeasonSeeder extends Seeder
         // Default
         $items = [
             ["id"=>1, "name"=>"Main Crop", "alias"=>"October-December"],
-            ["id"=>2, "name"=>"Late/Fly Crop", "alias"=>"April- July"],
+            ["id"=>2, "name"=>"Late Crop", "alias"=>"April- July"],
             ["id"=>3, "name"=>"Other", "alias"=>"Off-Season"],
         ];
         CoffeeHarvestSeason::insert($items);

@@ -18,7 +18,8 @@ return new class extends Migration
             // $table->uuid('factory_id')->nullable();
             $table->unsignedInteger('stage_id')->nullable();
             $table->string('batch_number')->nullable();
-            $table->uuid('operation_id')->nullable();
+            // $table->uuid('operation_id')->nullable();
+            $table->uuid('traceability_id')->nullable();
             $table->uuid('parent_batch_id')->nullable();
             $table->unsignedInteger('coffee_form_id')->nullable();
             $table->decimal('input_weight')->nullable();
@@ -114,7 +115,8 @@ return new class extends Migration
             $table->softDeletes();
 
             // Cascade
-            $table->foreign('operation_id')->references('id')->on('coffee_operations')->onDelete('cascade');
+            // $table->foreign('operation_id')->references('id')->on('coffee_operations')->onDelete('cascade');
+            $table->foreign('traceability_id')->references('id')->on('traceabilities')->onDelete('cascade');
         });
     }
 
