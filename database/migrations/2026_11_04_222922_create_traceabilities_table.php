@@ -14,11 +14,10 @@ return new class extends Migration
         Schema::create('traceabilities', function (Blueprint $table) {
             // $table->id();
             $table->uuid('id')->primary();
-            $table->string('traceability_number')->unique();
+            $table->string('traceability_mark')->unique();
             $table->unsignedBigInteger('stage_id')->default(1);
             $table->uuid('grower_id')->nullable();
             $table->uuid('factory_id')->nullable();
-            $table->string('traceability_mark')->nullable();
             $table->integer('coffee_form_id')->nullable();
             $table->decimal('weight')->nullable();
             // Others

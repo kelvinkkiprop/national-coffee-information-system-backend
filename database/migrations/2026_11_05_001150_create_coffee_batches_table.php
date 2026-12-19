@@ -36,7 +36,7 @@ return new class extends Migration
             $table->unsignedInteger('parchment_light')->nullable();
             $table->unsignedInteger('naturals')->nullable();
             $table->unsignedInteger('mbuni')->nullable();
-            $table->unsignedInteger('clean_coffee')->nullable();
+            $table->unsignedInteger('estate_cured')->nullable();
             $table->unsignedInteger('total_processed_coffee')->nullable();
             $table->decimal('moisture_content')->nullable();
             $table->dateTime('fermentation_start_date')->nullable();

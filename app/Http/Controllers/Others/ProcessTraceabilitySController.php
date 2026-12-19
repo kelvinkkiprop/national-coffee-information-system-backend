@@ -65,19 +65,19 @@ class ProcessTraceabilitySController extends Controller
         $fields = $request->validate([
             'processing_method_id' => 'required|integer',
             'processing_type_id' => 'required|integer',
-            'parchment_1' => 'nullable|integer',
-            'parchment_2' => 'nullable|integer',
-            'parchment_3' => 'nullable|integer',
-            'parchment_light' => 'nullable|integer',
-            'naturals' => 'nullable|integer',
-            'mbuni' => 'nullable|integer',
-            'clean_coffee' => 'nullable|integer',
-            'total_processed_coffee' => 'nullable|integer',
-            'moisture_content' => 'nullable|numeric|min:8|max:12.5',
-            'fermentation_start_date' => 'required|date',
-            'fermentation_end_date' => 'nullable|date',
-            'drying_start_at' => 'nullable|date',
-            'drying_end_at' => 'nullable|date',
+            'parchment_1' => 'nullable|required_unless:processing_type_id,2|integer',
+            'parchment_2' => 'nullable|required_unless:processing_type_id,2|integer',
+            'parchment_3' => 'nullable|required_unless:processing_type_id,2|integer',
+            'parchment_light' => 'nullable|required_unless:processing_type_id,2|integer',
+            'naturals' => 'nullable|required_if:processing_type_id,2|integer',
+            'mbuni' => 'nullable|required_unless:processing_type_id,2|integer',
+            'estate_cured' => 'nullable|required_unless:processing_type_id,2|integer',
+            'total_processed_coffee' => 'required|integer',
+            'moisture_content' => 'required|numeric|min:8|max:12.5',
+            'fermentation_start_date' => 'nullable|required_unless:processing_type_id,2|date',
+            'fermentation_end_date' => 'nullable|required_unless:processing_type_id,2|date|after_or_equal:fermentation_start_date',
+            'drying_start_at' => 'required|date|after_or_equal:fermentation_end_date',
+            'drying_end_at' => 'required|date|after_or_equal:drying_start_at',
         ]);
 
         $item = Traceability::with('batch')->find($id);
@@ -93,7 +93,7 @@ class ProcessTraceabilitySController extends Controller
                 'parchment_light' => $fields['parchment_light'],
                 'naturals' => $fields['naturals'],
                 'mbuni' => $fields['mbuni'],
-                'clean_coffee' => $fields['clean_coffee'],
+                'estate_cured' => $fields['estate_cured'],
                 'total_processed_coffee' => $fields['total_processed_coffee'],
                 'moisture_content' => $fields['moisture_content'],
                 'fermentation_start_date' => $fields['fermentation_start_date'],
@@ -137,6 +137,11 @@ class ProcessTraceabilitySController extends Controller
         // $item->stage_id=$item->stage_id+1;//Milling
         $item->status_id=$item->status_id+1;
         $item->save();
+
+        // Also
+        MovementPermit::where('id', $fields['mill_movement_permit_id'])->update([
+            'used' => true,
+        ]);
 
         $response = [
             'status' => 'success',
@@ -395,6 +400,10 @@ class ProcessTraceabilitySController extends Controller
         // $item->stage_id=$item->stage_id+1;//Warehousing
         $item->status_id=$item->status_id+1;
         $item->save();
+        // Also
+        MovementPermit::where('id', $fields['warehouse_movement_permit_id'])->update([
+            'used' => true,
+        ]);
 
         $response = [
             'status' => 'success',
@@ -449,6 +458,9 @@ class ProcessTraceabilitySController extends Controller
     public function dispatchingItem(Request $request, string $id)
     {
         $fields = $request->validate([
+            'trading_method_id' => 'required|integer',
+            'buyer_id' => 'required|string',
+            'trading_movement_permit_id' => 'required|string',
             'dispatched_at' => 'required|date',
         ]);
 
@@ -457,6 +469,9 @@ class ProcessTraceabilitySController extends Controller
             $mBatch = $item->batch;
             if($mBatch){
                 CoffeeBatch::where('id', $mBatch->id)->update([
+                    'trading_method_id' => $fields['trading_method_id'],
+                    'buyer_id' => $fields['buyer_id'],
+                    'trading_movement_permit_id' => $fields['trading_movement_permit_id'],
                     'dispatched_at' => $fields['dispatched_at'],
                     'status_id' => 2,//UpdateOnExecution
                 ]);
@@ -464,6 +479,10 @@ class ProcessTraceabilitySController extends Controller
         $item->stage_id=$item->stage_id+1;//Dispatch
         $item->status_id=$item->status_id+1;
         $item->save();
+        // Also
+        MovementPermit::where('id', $fields['trading_movement_permit_id'])->update([
+            'used' => true,
+        ]);
 
         $response = [
             'status' => 'success',

@@ -39,7 +39,6 @@ class Traceability extends Model
         'grower_id',
         'factory_id',
         'traceability_mark',
-        'traceability_number',
         'coffee_form_id',
         'stage_id',
         'weight',

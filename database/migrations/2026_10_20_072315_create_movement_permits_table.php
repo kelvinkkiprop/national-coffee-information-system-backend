@@ -15,11 +15,11 @@ return new class extends Migration
             // $table->id();
             $table->uuid('id')->primary();
             $table->uuid('user_id')->nullable();
-            $table->string('application_number')->unique(); 
+            $table->string('application_number')->unique();
             // Common
             $table->unsignedBigInteger('issuing_body_id')->nullable();
             $table->unsignedBigInteger('type_id')->nullable();
-            $table->unsignedBigInteger('county_id')->nullable();   
+            $table->unsignedBigInteger('county_id')->nullable();
             $table->string('mark')->nullable();
             $table->unsignedBigInteger('coffee_species_id')->nullable();
             $table->unsignedBigInteger('coffee_form_id')->nullable();
@@ -32,11 +32,6 @@ return new class extends Migration
             $table->string('driver_id_number')->nullable();
             $table->string('booking_slip')->nullable();
             $table->string('booking_slip_number')->nullable();
-            // // Import/ExportPermit
-            // $table->string('professional_skills_of_persons_engaged')->nullable();
-            // $table->longText('brief_company_profile')->nullable();
-            // $table->string('directors_details')->nullable();
-            // $table->string('supporting_documents')->nullable();
             // Processing
             $table->date('date_of_issue')->nullable();
             $table->date('effective_date')->nullable();
@@ -44,6 +39,7 @@ return new class extends Migration
             $table->date('expiry_date')->nullable();
             $table->uuid('payment_id')->nullable();
             $table->unsignedBigInteger('payment_status_id')->default(1);
+            $table->boolean('used')->default(false);
             $table->unsignedBigInteger('status_id')->default(3);
 
             $table->timestamps();

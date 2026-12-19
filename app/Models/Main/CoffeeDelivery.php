@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Main\CoffeePlot;
 use App\Models\Main\Farmer;
 use App\Models\Settings\CoffeeForm;
+use App\Models\Settings\CoffeeSpecies;
 
 class CoffeeDelivery extends Model
 {
@@ -41,6 +42,7 @@ class CoffeeDelivery extends Model
         'factory_id',
         'farmer_id',
         'plot_id',
+        'coffee_species_id',
         'coffee_form_id',
         'delivery_date',
         'weight',
@@ -76,6 +78,13 @@ class CoffeeDelivery extends Model
     }
 
     /**
+     * coffeeSpecies
+     */
+    public function coffeeSpecies(){
+        return $this->hasOne(CoffeeSpecies::class, 'id', 'coffee_species_id');
+    }
+
+    /**
      * coffeeForm
      */
     public function coffeeForm(){
@@ -88,7 +97,7 @@ class CoffeeDelivery extends Model
     public function plot(){
         return $this->belongsTo(CoffeePlot::class, 'plot_id', 'id');
     }
-        
+
     /**
      * recordedBy
      */

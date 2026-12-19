@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 // Add
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use App\Models\User;
 use App\Models\Main\Traceability;
 use App\Models\Main\CoffeeDelivery;
@@ -83,11 +84,12 @@ class TraceabilityController extends Controller
                 }
             }
         }else{//Aggregation
-            $nextNumber = Traceability::withTrashed()->count()+1;
-            $mTraceabilityNumber = date('Y').'-'.$nextNumber;
-            $mTraceabilityMark = 'NCIS-'.date('Y').'-'.sprintf('%06d', $nextNumber);
+            // $nextNumber = Traceability::withTrashed()->count()+1;
+            // $mTraceabilityNumber = date('Y').'-'.$nextNumber;
+            // $mTraceabilityMark = 'NCIS-'.date('Y').'-'.sprintf('%06d', $nextNumber);
+            $mTraceabilityMark = strtoupper(Str::ulid());
             $mItem = Traceability::create([
-                'traceability_number' => $mTraceabilityNumber,
+                // 'traceability_number' => $mTraceabilityNumber,
                 'traceability_mark' => $mTraceabilityMark,
                 'grower_id' => $fields['grower_id'],
                 'factory_id' => $fields['factory_id'],
@@ -264,13 +266,13 @@ class TraceabilityController extends Controller
         $processing_types = CoffeeProcessingSubType::orderBy('id', 'asc')->get();
         $coffee_milling_types = MillingType::orderBy('id', 'asc')->get();
         // $movement_permits = MovementPermit::orderBy('id', 'asc')->get();
-        $mill_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        $mill_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->where('used',false)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
         })->where('type_id',4)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved
-        $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->where('used',false)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
         })->where('type_id',5)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved
-        $trading_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 1)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        $trading_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 1)->where('used',false)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
         })->whereIn('type_id', [1, 2, 3])->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CBKApproved
         $coffee_trading_methods = CoffeeTradingMethod::orderBy('name','asc')->get();
@@ -339,7 +341,7 @@ class TraceabilityController extends Controller
         }else{//Aggregation
             $coffee_batches = CoffeeBatch::with('coffeeForm')->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
                 $query->where('grower_id', $mCurrentUser->id);
-            })->where('stage_id', null)->where('parent_batch_id', null)->orderBy('created_at', 'desc')->get();
+            })->where('stage_id', 1)->where('status_id', 1)->where('parent_batch_id', null)->orderBy('created_at', 'desc')->get();
         }
 
         $response = [

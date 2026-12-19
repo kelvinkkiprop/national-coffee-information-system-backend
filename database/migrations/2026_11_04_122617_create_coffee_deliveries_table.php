@@ -19,7 +19,8 @@ return new class extends Migration
             $table->uuid('factory_id')->nullable();
             $table->uuid('farmer_id')->nullable();
             $table->uuid('plot_id')->nullable();
-            $table->uuid('coffee_form_id')->nullable();
+            $table->unsignedBigInteger('coffee_species_id')->nullable();
+            $table->unsignedBigInteger('coffee_form_id')->nullable();
             $table->date('delivery_date')->nullable();
             $table->decimal('weight')->nullable();
 

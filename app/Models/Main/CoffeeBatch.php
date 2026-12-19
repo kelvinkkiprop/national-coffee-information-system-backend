@@ -64,7 +64,7 @@ class CoffeeBatch extends Model
         'parchment_light',
         'naturals',
         'mbuni',
-        'clean_coffee',
+        'estate_cured',
         'total_processed_coffee',
         'moisture_content',
         'fermentation_start_date',

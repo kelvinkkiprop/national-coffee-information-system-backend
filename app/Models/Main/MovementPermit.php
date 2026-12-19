@@ -70,13 +70,14 @@ class MovementPermit extends Model
         'expiry_date',
         'payment_id',
         'payment_status_id',
+        'used',
         'status_id',
 
         'created_at',
         'updated_at',
     ];
 
-        
+
     /**
     * appends
     */

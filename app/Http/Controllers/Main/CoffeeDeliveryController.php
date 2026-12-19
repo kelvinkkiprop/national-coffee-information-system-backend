@@ -29,7 +29,7 @@ class CoffeeDeliveryController extends Controller
     {
         $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
-        return CoffeeDelivery::with(['grower','factory','farmer', 'coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        return CoffeeDelivery::with(['grower','factory','farmer','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
           $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
         )->orderBy('created_at', 'desc')->paginate(10);
     }
@@ -62,6 +62,7 @@ class CoffeeDeliveryController extends Controller
                     'factory_id' => $fields['factory_id'],
                     'farmer_id' => $fields['farmer_id'],
                     'plot_id' => $value['plot_id'],
+                    'coffee_species_id' => CoffeeSpecies::where('name', $value['coffee_species'])->first()->id,
                     'coffee_form_id' => CoffeeForm::where('name', $value['coffee_form'])->first()->id,
                     'delivery_date' => $fields['delivery_date'],
                     'weight' => $value['weight'],
@@ -95,6 +96,7 @@ class CoffeeDeliveryController extends Controller
             'factory_id' => 'required|string',
             'farmer_id' => 'required|string',
             'plot_id' => 'required|string',
+            'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
             'weight' => 'required|numeric',
             // 'delivery_date' => 'required|date',
@@ -106,6 +108,7 @@ class CoffeeDeliveryController extends Controller
             'factory_id' => $fields['factory_id'],
             'farmer_id' => $fields['farmer_id'],
             'plot_id' => $fields['plot_id'],
+            'coffee_species_id' => $fields['coffee_species_id'],
             'coffee_form_id' => $fields['coffee_form_id'],
             'weight' => $fields['weight'],
             'delivery_date' => $fields['delivery_date'],
@@ -149,7 +152,7 @@ class CoffeeDeliveryController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = CoffeeDelivery::with(['grower','factory','farmer', 'coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        $items = CoffeeDelivery::with(['grower','factory','farmer','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
                 $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
             )->where(function($query) use($term){
             $query->where('delivery_number','LIKE','%'.$term.'%');
