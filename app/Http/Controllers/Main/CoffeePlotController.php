@@ -16,6 +16,7 @@ use App\Models\Main\UserDealershipService;
 use App\Models\Settings\CoffeeSpecies;
 use App\Models\Others\County;
 use App\Models\Others\Country;
+use App\Models\Others\PlotRiskLevel;
 // import
 use App\Jobs\SyncGisCoffeePlotItemsJob;
 // import
@@ -216,9 +217,7 @@ class CoffeePlotController extends Controller implements HasMiddleware
         $coffee_species = CoffeeSpecies::orderBy('id', 'asc')->get();
         $counties = County::orderBy('id', 'asc')->get();
         $countries = Country::where('id',110)->orderBy('id', 'asc')->get();//Kenya
-        // $cooperative_societies = User::whereIn('id', function ($query) {
-        //     $query->select('user_id')->from('user_dealership_services')->where('category_id', 13);
-        // })->orderBy('name', 'asc')->get();
+        $plot_risk_levels = PlotRiskLevel::orderBy('id', 'asc')->get();
 
         $response = [
             'status' => 'success',
@@ -227,8 +226,8 @@ class CoffeePlotController extends Controller implements HasMiddleware
                 // 'users' => $users,
                 'coffee_species' => $coffee_species,
                 'counties' => $counties,
-                // 'cooperative_societies' => $cooperative_societies,
                 'countries' => $countries,
+                'plot_risk_levels' => $plot_risk_levels,
             ]
         ];
         return response($response, 200);
@@ -594,6 +593,38 @@ class CoffeePlotController extends Controller implements HasMiddleware
         $mData = $response->json();
         $mToken = $mData['token'];
         return $mToken;
+    }
+
+
+    /**
+     * filterCoffeePlotItems
+     */
+    public function filterCoffeePlotItems(Request $request)
+    {
+        $fields = $request->validate([
+            'category_id' => 'nullable|integer',
+            'plot_risk_level_id' => 'nullable|integer',
+        ]);
+        $mCategoryId = $fields['category_id'];
+        $mPlotRiskLevelId = $fields['plot_risk_level_id'];
+
+        $coffee_plots = CoffeePlot::when($mCategoryId==1, function ($query) {
+            $query->where('size', '>=', 4);
+        })->when($mCategoryId==2, function ($query) {
+            $query->where('size', '<', 4);
+        })->when($mPlotRiskLevelId, function ($query) use ($mPlotRiskLevelId) {
+            $query->where('risk_level_id', $mPlotRiskLevelId);
+        })->get();
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Data retrieved successfully',
+            'data' => [
+                'coffee_plots' => $coffee_plots,
+            ]
+        ];
+        return response($response, 200);
+
     }
 
 }

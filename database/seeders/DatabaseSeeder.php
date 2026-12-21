@@ -53,7 +53,6 @@ class DatabaseSeeder extends Seeder
             CoffeePlotSeeder::class,
             TraceabilityStageSeeder::class,
             TraceabilityStatusSeeder::class,
-            CoffeeOperationStageSeeder::class,
             CoffeeProcessingMethodSeeder::class,
             CoffeeProcessingMethodTypeSeeder::class,
             MillingTypeSeeder::class,

@@ -46,7 +46,6 @@ php artisan make:controller Main/PaymentController --api --resource
 php artisan make:controller Main/DealerRegistrationController --api --resource
 php artisan make:controller Main/CoffeePlotController --api --resource
 php artisan make:controller Main/CoffeeDeliveryController --api --resource
-php artisan make:controller Main/CoffeeOperationController --api --resource
 php artisan make:controller Main/TraceabilityController --api --resource
 php artisan make:controller Main/FarmerController --api --resource
 php artisan make:controller Settings/RoleController --api --resource
@@ -66,9 +65,7 @@ php artisan make:model Main/Service -m
 php artisan make:model Main/Tariff -m
 php artisan make:model Main/CoffeePlot -m
 php artisan make:model Main/CoffeeDelivery -m
-php artisan make:model Main/CoffeeOperation -m
 php artisan make:model Main/Traceability -m
-php artisan make:model Main/CoffeeOperationPhase -m
 php artisan make:model Main/CoffeeBatch -m
 php artisan make:model Main/DealerRegistration -m
 php artisan make:model Main/Farmer -m

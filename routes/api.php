@@ -13,7 +13,7 @@ use App\Http\Controllers\Main\LicenseController;
 use App\Http\Controllers\Main\DealerRegistrationController;
 use App\Http\Controllers\Main\CoffeePlotController;
 use App\Http\Controllers\Main\CoffeeDeliveryController;
-use App\Http\Controllers\Main\CoffeeOperationController;
+// use App\Http\Controllers\Main\CoffeeOperationController;
 use App\Http\Controllers\Main\TraceabilityController;
 use App\Http\Controllers\Main\FarmerController;
 // Settings
@@ -71,27 +71,27 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 });
 
 
-/*
-|======================================================================
-| CoffeeOperationController
-|======================================================================
-*/
-Route::group(['middleware' => ['auth:sanctum']], function() {
-    Route::resource('coffee-operations', CoffeeOperationController::class);
-    Route::post('search-coffee-operations', [CoffeeOperationController::class, 'searchItems']);
-    Route::get('unpaginated-items-coffee-operations', [CoffeeOperationController::class, 'unpaginatedItems']);
+// /*
+// |======================================================================
+// | CoffeeOperationController
+// |======================================================================
+// */
+// Route::group(['middleware' => ['auth:sanctum']], function() {
+//     Route::resource('coffee-operations', CoffeeOperationController::class);
+//     Route::post('search-coffee-operations', [CoffeeOperationController::class, 'searchItems']);
+//     Route::get('unpaginated-items-coffee-operations', [CoffeeOperationController::class, 'unpaginatedItems']);
 
-    Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveriesItem']);
-    Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypesItem']);
-    Route::post('filter-coffee-bulking-milling-batches/{id}', [CoffeeOperationController::class, 'filterBulkingMillingBatchesItem']);
+//     Route::post('filter-batches-and-deliveries-coffee-operations', [CoffeeOperationController::class, 'filterBatchesAndDeliveriesItem']);
+//     Route::get('filter-coffee-processing-method-types/{id}', [CoffeeOperationController::class, 'filterCoffeeProcessingMethodTypesItem']);
+//     Route::post('filter-coffee-bulking-milling-batches/{id}', [CoffeeOperationController::class, 'filterBulkingMillingBatchesItem']);
 
-    Route::post('aggregation-coffee-operations/{id}', [CoffeeOperationController::class, 'aggregationItem']);
-    Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processingItem']);
-    Route::post('milling-coffee-operations/{id}', [CoffeeOperationController::class, 'millingItem']);
-    Route::post('warehousing-coffee-operations/{id}', [CoffeeOperationController::class, 'warehousingItem']);
-    Route::post('dispatching-coffee-operations/{id}', [CoffeeOperationController::class, 'dispatchingItem']);
-});
-Route::post('trace-coffee-operations', [CoffeeOperationController::class, 'traceItem']);
+//     Route::post('aggregation-coffee-operations/{id}', [CoffeeOperationController::class, 'aggregationItem']);
+//     Route::post('processing-coffee-operations/{id}', [CoffeeOperationController::class, 'processingItem']);
+//     Route::post('milling-coffee-operations/{id}', [CoffeeOperationController::class, 'millingItem']);
+//     Route::post('warehousing-coffee-operations/{id}', [CoffeeOperationController::class, 'warehousingItem']);
+//     Route::post('dispatching-coffee-operations/{id}', [CoffeeOperationController::class, 'dispatchingItem']);
+// });
+// Route::post('trace-coffee-operations', [CoffeeOperationController::class, 'traceItem']);
 
 /*
 |======================================================================
@@ -159,6 +159,8 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 
     Route::get('locations-coffee-plots', [CoffeePlotController::class, 'locationsItem']);
     Route::post('sync-gis-coffee-plots', [CoffeePlotController::class, 'syncGisCoffeePlotItems']);
+
+    Route::post('filter-coffee-plots', [CoffeePlotController::class, 'filterCoffeePlotItems']);
 });
 
 /*
