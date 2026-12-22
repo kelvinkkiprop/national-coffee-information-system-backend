@@ -355,10 +355,6 @@ class TraceabilityController extends Controller
         return response($response, 200);
     }
 
-
-
-
-
     /**
      * traceItem
      */

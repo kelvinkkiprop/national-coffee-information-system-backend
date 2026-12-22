@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
-
 class SyncGisCoffeePlotItemsJob implements ShouldQueue
 {
     use Queueable, Dispatchable, InteractsWithQueue, SerializesModels;
@@ -64,7 +63,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
         }
 
         $mFeatures = $data['features'] ?? [];
-        if (empty($mFeatures)) {
+        if(empty($mFeatures)) {
             Log::info('Coffee GIS import completed', [
                 'data_source_id' => $this->mDataSourceId,
                 'category_id' => $this->mCategoryId,
@@ -76,7 +75,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
         $mLastObjectId = $this->mLastObjectId;
         $mProcessed = 0;
         $mSkipped = 0;
-        foreach ($mFeatures as $feature) {
+        foreach($mFeatures as $feature){
             $mAttributes = $feature['attributes'] ?? [];
             $mGeometry = $feature['geometry'] ?? null;
             $mObjectId = $mAttributes['OBJECTID'] ?? null;
@@ -84,7 +83,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
                 $mLastObjectId = max($mLastObjectId, (int)$mObjectId);
             }
             // Skip missing geometry.
-            if (empty($mGeometry)) {
+            if(empty($mGeometry)){
                 $mSkipped++;
                 continue;
             }
@@ -148,7 +147,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
             }
 
             // Farmer synchronization.
-            $mFarmer = null;
+            $mFarmer=null;
             if($this->mDataSourceId == 1 && !empty($mRow['farmer_uuid']) && !empty($mRow['name'])){
                 $mFarmer = Farmer::updateOrCreate([
                     'id' => $mRow['farmer_uuid'],
@@ -172,13 +171,13 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
                 ]);
             }else{
                 // Remote Sensing farmer synchronization.
-                if (empty($mRow['name'])) {
+                if(empty($mRow['name'])) {
                     $mSkipped++;
                     continue;
                 }
                 $mFarmer = Farmer::updateOrCreate([
                     'name' => $mRow['name'],
-                ], [
+                ],[
                     'name' => $mRow['name'],
                     'country_id' => 110,
                     'county_name' => $mRow['county_name'],
@@ -194,7 +193,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
             }
 
             // CoffeePlotSynchronization.
-            if($mFarmer !== null) {
+            if($mFarmer !== null){
                 CoffeePlot::updateOrCreate([
                     'id' => $mRow['uuid'],
                 ], [
@@ -211,7 +210,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
         }
 
         // Logs
-        Log::info('Coffee GIS import progress', [
+        Log::info('Coffee GIS import progress',[
             'data_source_id' => $this->mDataSourceId,
             'category_id' => $this->mCategoryId,
             'batch_fetched' => count($mFeatures),
@@ -222,7 +221,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
         ]);
 
         // Queue the next batch.
-        if($mLastObjectId > $this->mLastObjectId) {
+        if($mLastObjectId > $this->mLastObjectId){
             self::dispatch(
                 $this->mUrl,
                 $this->mToken,
@@ -238,7 +237,7 @@ class SyncGisCoffeePlotItemsJob implements ShouldQueue
      */
     public function failed(Throwable $exception): void
     {
-        Log::error('Coffee GIS import failed', [
+        Log::error('Coffee GIS import failed',[
             'data_source_id' => $this->mDataSourceId,
             'category_id' => $this->mCategoryId,
             'last_object_id' => $this->mLastObjectId,

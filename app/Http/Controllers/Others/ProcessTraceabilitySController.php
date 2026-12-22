@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 // Add
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Carbon\Carbon;
 use App\Models\User;
 use App\Models\Main\Traceability;
 use App\Models\Main\CoffeeDelivery;
@@ -16,6 +17,7 @@ use App\Models\Main\UserDealershipService;
 use App\Models\Settings\ParchmentType;
 use App\Models\Settings\MillingType;
 use App\Models\Others\TraceabilityStage;
+use App\Models\Others\County;
 use App\Models\Others\CoffeeTradingMethod;
 use App\Models\Others\CoffeeProcessingType;
 use App\Models\Others\CoffeeProcessingSubType;
@@ -159,10 +161,10 @@ class ProcessTraceabilitySController extends Controller
         $fields = $request->validate([
             'milling_type_id' => 'required|integer',
             'miller_id' => 'required|string',
-            'outturn_number' => 'required|string',
+            // 'outturn_number' => 'required|string',
             'batches' => 'nullable|required_if:milling_type_id,2|string', // Expecting a JSON string for bulk milling
             'batches.*' => 'required|array',
-            'bulk_outturn_number' => 'nullable|string',
+            // 'bulk_outturn_number' => 'nullable|string',
             'bulk_milling_consent' => 'nullable|required_if:milling_type_id,2|file|mimes:pdf|max:40960',
             // Grades
             'AA_total_weight' => 'required|numeric',
@@ -219,6 +221,19 @@ class ProcessTraceabilitySController extends Controller
 
         // return $request->all();
         $item = Traceability::with('batch')->find($id);
+        $mBatch = $item->batch;
+        // OuturnNumber
+        $mDate=Carbon::parse($item->created_at);
+        $mCoffeeYear=$mDate->format('y');
+        $mMillMovementPermit=MovementPermit::find($mBatch->mill_movement_permit_id);
+        $mCountyOfOrigin=County::whereKey($mMillMovementPermit->county_id)->value('abbreviation');
+        $mWeekOfDelivery=$mDate->format('W');
+        $mMillingCode=$mDate->format('W');
+        $mSerialByBand=$mDate->format('W');
+        $mGrowerCode=$mDate->format('W');
+        $mFactoryCode=$mDate->format('W');
+        $mOutTurnNumber=$mCoffeeYear.'('.$mCountyOfOrigin.')-'.$mWeekOfDelivery.$mMillingCode.$mSerialByBand.'-'.$mGrowerCode.$mFactoryCode;
+
         $mMillingTypeId = $fields['milling_type_id'];
         if($mMillingTypeId==2){//BulkMilling
             $path_uploads = config('app.paths.file_upload');
@@ -239,8 +254,8 @@ class ProcessTraceabilitySController extends Controller
                         // Update
                         $mItem->update([
                             'milling_type_id' => $fields['milling_type_id'],
-                            'outturn_number' => $fields['outturn_number'],
-                            'bulk_outturn_number' => $fields['bulk_outturn_number'],
+                            'outturn_number' => $mOutTurnNumber,
+                            // 'bulk_outturn_number' => $fields['bulk_outturn_number'],
                             'bulk_milling_consent' => $mBulkMillingConsent,
                             'milled_at' => $fields['milled_at'],
                             // Grades
@@ -305,7 +320,7 @@ class ProcessTraceabilitySController extends Controller
             if($mBatch){
                 CoffeeBatch::where('id', $mBatch->id)->update([
                     'milling_type_id' => $fields['milling_type_id'],
-                    'outturn_number' => $fields['outturn_number'],
+                    'outturn_number' => $mOutTurnNumber,
                     'milled_at' => $fields['milled_at'],
                     // Grades
                     'AA_total_weight' => $fields['AA_total_weight'],
@@ -365,8 +380,8 @@ class ProcessTraceabilitySController extends Controller
 
         // update
         $item->update([
-            'outturn_number' => $fields['outturn_number'],
-            'bulk_outturn_number' => $fields['bulk_outturn_number'],
+            'outturn_number' => $mOutTurnNumber,
+            // 'bulk_outturn_number' => $fields['bulk_outturn_number'],
             'stage_id' => $item->stage_id+1,
             'status_id' => $item->status_id+1,
         ]);
