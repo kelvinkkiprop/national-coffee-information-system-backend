@@ -49,6 +49,7 @@ class CoffeeBatch extends Model
         // 'operation_id',
         'traceability_id',
         'parent_batch_id',
+        'coffee_species_id',
         'coffee_form_id',
         'input_weight',
         'output_weight',
@@ -140,6 +141,7 @@ class CoffeeBatch extends Model
         'warehoused_at',
         // Dispatching
         'trading_method_id',
+        'market_destination_id',
         'buyer_id',
         'trading_movement_permit_id',
         'dispatched_at',
@@ -201,6 +203,13 @@ class CoffeeBatch extends Model
      */
     public function parentBatches(){
         return $this->hasMany(CoffeeBatch::class, 'parent_batch_id', 'id');
+    }
+
+    /**
+     * coffeeSpecies
+     */
+    public function coffeeSpecies(){
+        return $this->hasOne(CoffeeSpecies::class, 'id', 'coffee_species_id');
     }
 
     /**

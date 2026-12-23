@@ -252,10 +252,11 @@ class ProcessTraceabilitySController extends Controller
                         $file_url = public_path($path_downloads.$mItem->bulk_milling_consent);
                         if(File::exists($file_url)){File::delete($file_url);
                         // Update
+                        $mBulkOutTurnNumber = 'My-Bulk-Outturn-No';
                         $mItem->update([
                             'milling_type_id' => $fields['milling_type_id'],
                             'outturn_number' => $mOutTurnNumber,
-                            // 'bulk_outturn_number' => $fields['bulk_outturn_number'],
+                            'bulk_outturn_number' => $mBulkOutTurnNumber,
                             'bulk_milling_consent' => $mBulkMillingConsent,
                             'milled_at' => $fields['milled_at'],
                             // Grades
@@ -474,7 +475,8 @@ class ProcessTraceabilitySController extends Controller
     {
         $fields = $request->validate([
             'trading_method_id' => 'required|integer',
-            'buyer_id' => 'required|string',
+            'market_destination_id' => 'required|integer',
+            'buyer_id' => 'nullable|string',
             'trading_movement_permit_id' => 'required|string',
             'dispatched_at' => 'required|date',
         ]);
@@ -485,6 +487,7 @@ class ProcessTraceabilitySController extends Controller
             if($mBatch){
                 CoffeeBatch::where('id', $mBatch->id)->update([
                     'trading_method_id' => $fields['trading_method_id'],
+                    'market_destination_id' => $fields['market_destination_id'],
                     'buyer_id' => $fields['buyer_id'],
                     'trading_movement_permit_id' => $fields['trading_movement_permit_id'],
                     'dispatched_at' => $fields['dispatched_at'],

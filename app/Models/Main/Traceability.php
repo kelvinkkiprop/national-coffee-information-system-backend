@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
+use App\Models\Settings\CoffeeSpecies;
 use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\MillingType;
 use App\Models\Settings\MillingGrade;
@@ -39,6 +40,7 @@ class Traceability extends Model
         'grower_id',
         'factory_id',
         'traceability_mark',
+        'coffee_species_id',
         'coffee_form_id',
         'stage_id',
         'weight',
@@ -88,6 +90,13 @@ class Traceability extends Model
     public function batch(){
         // return $this->hasOne(CoffeeBatch::class, 'operation_id', 'id');
         return $this->hasOne(CoffeeBatch::class, 'traceability_id', 'id');
+    }
+
+    /**
+     * coffeeSpecies
+     */
+    public function coffeeSpecies(){
+        return $this->hasOne(CoffeeSpecies::class, 'id', 'coffee_species_id');
     }
 
     /**

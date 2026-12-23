@@ -104,6 +104,7 @@ php artisan make:model Others/CoffeeBatchStatus -m
 php artisan make:model Others/CoffeeTradingMethod -m
 php artisan make:model Others/CoffeeHarvestSeason -m
 php artisan make:model Others/CoffeeMillingClass -m
+php artisan make:model Others/CoffeeMarketDestination -m
 
 
 5. Migrate

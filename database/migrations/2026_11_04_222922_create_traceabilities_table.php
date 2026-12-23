@@ -18,7 +18,8 @@ return new class extends Migration
             $table->unsignedBigInteger('stage_id')->default(1);
             $table->uuid('grower_id')->nullable();
             $table->uuid('factory_id')->nullable();
-            $table->integer('coffee_form_id')->nullable();
+            $table->unsignedInteger('coffee_species_id')->nullable();
+            $table->unsignedInteger('coffee_form_id')->nullable();
             $table->decimal('weight')->nullable();
             // Others
             $table->text('outturn_number')->nullable();

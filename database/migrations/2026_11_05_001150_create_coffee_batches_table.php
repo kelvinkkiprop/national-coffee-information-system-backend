@@ -21,6 +21,7 @@ return new class extends Migration
             // $table->uuid('operation_id')->nullable();
             $table->uuid('traceability_id')->nullable();
             $table->uuid('parent_batch_id')->nullable();
+            $table->unsignedInteger('coffee_species_id')->nullable();
             $table->unsignedInteger('coffee_form_id')->nullable();
             $table->decimal('input_weight')->nullable();
             $table->decimal('output_weight')->nullable();
@@ -104,6 +105,7 @@ return new class extends Migration
             $table->dateTime('warehoused_at')->nullable();
             // Dispatch
             $table->unsignedInteger('trading_method_id')->nullable();
+            $table->unsignedInteger('market_destination_id')->nullable();
             $table->uuid('buyer_id')->nullable();
             $table->uuid('trading_movement_permit_id')->nullable();
             $table->dateTime('dispatched_at')->nullable();

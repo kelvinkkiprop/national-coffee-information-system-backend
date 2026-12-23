@@ -17,11 +17,12 @@ use App\Models\Main\UserDealershipService;
 use App\Models\Settings\ParchmentType;
 use App\Models\Settings\MillingType;
 use App\Models\Others\TraceabilityStage;
-use App\Models\Others\CoffeeTradingMethod;
 use App\Models\Others\CoffeeProcessingType;
 use App\Models\Others\CoffeeProcessingSubType;
 use App\Models\Others\CoffeeHarvestSeason;
 use App\Models\Others\CoffeeMillingClass;
+use App\Models\Others\CoffeeTradingMethod;
+use App\Models\Others\CoffeeMarketDestination;
 use Log;
 
 
@@ -35,7 +36,7 @@ class TraceabilityController extends Controller
         $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
         // return Traceability::with(['grower','factory','stage','status','batch.status', 'batch.parentBatches.deliveries.plot','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
-        return Traceability::with(['grower','factory','stage','status','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        return Traceability::with(['grower','factory','stage','status','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
           $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
         )->orderBy('created_at', 'desc')->paginate(10);
     }
@@ -49,6 +50,7 @@ class TraceabilityController extends Controller
             'grower_id' => 'required|string',
             'factory_id' => 'required|string',
             'aggregation_type_id' => 'required|integer',
+            'coffee_species_id' => 'required|integer',
             'coffee_form_id' => 'required|integer',
             'deliveries' => 'nullable|required_if:aggregation_type_id,1|array',
             'deliveries.*' => 'required|array',
@@ -64,6 +66,7 @@ class TraceabilityController extends Controller
             'grower_id' => $fields['grower_id'],
             'factory_id' => $fields['factory_id'],
             'batch_number' => $mBatchNumber,
+            'coffee_species_id' => $fields['coffee_species_id'],
             'coffee_form_id' => $fields['coffee_form_id'],
             'input_weight' => $fields['input_weight'],
             'stage_id' => 1,
@@ -93,6 +96,7 @@ class TraceabilityController extends Controller
                 'traceability_mark' => $mTraceabilityMark,
                 'grower_id' => $fields['grower_id'],
                 'factory_id' => $fields['factory_id'],
+                'coffee_species_id' => $fields['coffee_species_id'],
                 'coffee_form_id' => $fields['coffee_form_id'],
             ]);
             // Update
@@ -192,7 +196,7 @@ class TraceabilityController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = Traceability::with(['grower','factory','stage','status','batch.parentBatches.deliveries.plot'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
+        $items = Traceability::with(['grower','factory','stage','status','coffeeSpecies','coffeeForm','batch.parentBatches.deliveries.plot'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
                 $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
             )->where(function($query) use($term){
             $query->where('traceability_mark','LIKE','%'.$term.'%');
@@ -213,6 +217,12 @@ class TraceabilityController extends Controller
                 });
             });
             $query->orWhereHas('stage', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('alias', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('coffeeSpecies', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
                     $q->orWhere('alias', 'LIKE', '%' . $term . '%');
@@ -335,11 +345,11 @@ class TraceabilityController extends Controller
         $coffee_deliveries = null;
         $coffee_batches = null;
         if($aggregationTypeId==1){
-            $coffee_deliveries = CoffeeDelivery::with(['coffeeForm'])->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
+            $coffee_deliveries = CoffeeDelivery::with(['coffeeForm','coffeeSpecies'])->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
                 $query->where('grower_id', $mCurrentUser->id);
             })->where('factory_id', $factoryId)->where('batch_id', null)->orderBy('created_at', 'desc')->get();
         }else{//Aggregation
-            $coffee_batches = CoffeeBatch::with('coffeeForm')->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
+            $coffee_batches = CoffeeBatch::with('coffeeForm','coffeeSpecies')->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser){
                 $query->where('grower_id', $mCurrentUser->id);
             })->where('stage_id', 1)->where('status_id', 1)->where('parent_batch_id', null)->orderBy('created_at', 'desc')->get();
         }
@@ -354,6 +364,14 @@ class TraceabilityController extends Controller
         ];
         return response($response, 200);
     }
+    /**
+     * filterCoffeeMarketDestinationsItem
+     */
+    public function filterCoffeeMarketDestinationsItem(string $trading_method_id)
+    {
+        return CoffeeMarketDestination::where('trading_method_id', $trading_method_id)->orderBy('name','asc')->get();
+    }
+
 
     /**
      * traceItem

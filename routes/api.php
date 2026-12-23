@@ -105,6 +105,7 @@ Route::group(['middleware' => ['auth:sanctum']], function() {
 
     Route::get('filter-factories-traceabilities/{id}', [TraceabilityController::class, 'filterFactoriesItem']);
     Route::post('filter-deliveries-and-batches-traceabilities', [TraceabilityController::class, 'filterDeliveriesAndBatchesItem']);
+    Route::get('filter-coffee-market-destinations/{id}', [TraceabilityController::class, 'filterCoffeeMarketDestinationsItem']);
 });
 Route::post('trace-traceabilities', [TraceabilityController::class, 'traceItem']);
 

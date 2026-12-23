@@ -16,10 +16,10 @@ class CoffeeTradingMethodSeeder extends Seeder
     {
         // Default
         $items = [
-            ["id"=>1, "name"=>"Auction", "alias"=>"Auctioning"],
-            ["id"=>2, "name"=>"Direct Sale", "alias"=>"Direct Sale"],
-            ["id"=>3, "name"=>"Export", "alias"=>"Exporting"],
-            ["id"=>4, "name"=>"Local Sale", "alias"=>"Local Sale"],
+            ["id"=>1, "name"=>"Auction", "abbreviation"=>"AUC"],
+            ["id"=>2, "name"=>"Direct Sale", "abbreviation"=>"DIR"],
+            ["id"=>3, "name"=>"International Exchange", "abbreviation"=>"INT"],
+            ["id"=>4, "name"=>"Other", "abbreviation"=>"OTH"],
         ];
         CoffeeTradingMethod::insert($items);
     }

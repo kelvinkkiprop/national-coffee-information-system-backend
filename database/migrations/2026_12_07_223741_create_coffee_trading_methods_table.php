@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('coffee_trading_methods', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('alias')->nullable();
+            $table->string('name')->nullable();
+            $table->string('abbreviation')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

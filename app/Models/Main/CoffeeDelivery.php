@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
 use App\Models\Main\CoffeePlot;
 use App\Models\Main\Farmer;
-use App\Models\Settings\CoffeeForm;
 use App\Models\Settings\CoffeeSpecies;
+use App\Models\Settings\CoffeeForm;
 
 class CoffeeDelivery extends Model
 {
