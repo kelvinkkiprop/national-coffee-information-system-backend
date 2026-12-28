@@ -15,9 +15,6 @@ return new class extends Migration
             // $table->id();
             $table->uuid('id')->primary();
             $table->string('name')->nullable();
-            $table->string('first_name')->nullable();
-            $table->string('middle_name')->nullable();
-            $table->string('last_name')->nullable();
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('id_number')->nullable();

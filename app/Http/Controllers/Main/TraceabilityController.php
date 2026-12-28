@@ -35,10 +35,9 @@ class TraceabilityController extends Controller
     {
         $mCurrentUser = auth()->user();
         $mCurrentUser?->load('role');
-        // return Traceability::with(['grower','factory','stage','status','batch.status', 'batch.parentBatches.deliveries.plot','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
-        return Traceability::with(['grower','factory','stage','status','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
-          $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
-        )->orderBy('created_at', 'desc')->paginate(10);
+        return Traceability::with(['grower','factory','stage','miller','warehouse','buyer','status','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id!=1, fn($q) =>
+          $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)->orWhere('miller_id', $mCurrentUser->id)->orWhere('warehouse_id', $mCurrentUser->id)->orWhere('buyer_id', $mCurrentUser->id)
+        )->orderBy('traceability_mark', 'desc')->paginate(10);
     }
 
     /**
@@ -133,6 +132,7 @@ class TraceabilityController extends Controller
             'grower',
             'stage',
             'status',
+            'coffeeSpecies',
             'batch.movementPermit',
             'batch.coffeeForm',
             'batch.deliveries.plot',
@@ -196,9 +196,9 @@ class TraceabilityController extends Controller
         $mCurrentUser->loadMissing('role');
 
         $term = $fields['search_term'];
-        $items = Traceability::with(['grower','factory','stage','status','coffeeSpecies','coffeeForm','batch.parentBatches.deliveries.plot'])->when($mCurrentUser->role?->type_id != 1, fn($q) =>
-                $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)
-            )->where(function($query) use($term){
+        $items = Traceability::with(['grower','factory','stage','miller','warehouse','buyer','status','coffeeSpecies','coffeeForm'])->when($mCurrentUser->role?->type_id!=1, fn($q) =>
+          $q->where('grower_id', $mCurrentUser->id)->orWhere('factory_id', $mCurrentUser->id)->orWhere('miller_id', $mCurrentUser->id)->orWhere('warehouse_id', $mCurrentUser->id)->orWhere('buyer_id', $mCurrentUser->id)
+        )->where(function($query) use($term){
             $query->where('traceability_mark','LIKE','%'.$term.'%');
             $query->orWhere('operation_number','LIKE','%'.$term.'%');
             $query->orWhere('weight','LIKE','%'.$term.'%');
@@ -206,20 +206,36 @@ class TraceabilityController extends Controller
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
                     $q->orWhere('email', 'LIKE', '%' . $term . '%');
-                    $q->orWhere('phone_number', 'LIKE', '%' . $term . '%');
                 });
             });
             $query->orWhereHas('factory', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
                     $q->orWhere('email', 'LIKE', '%' . $term . '%');
-                    $q->orWhere('phone_number', 'LIKE', '%' . $term . '%');
                 });
             });
             $query->orWhereHas('stage', function($q) use ($term) {
                 $q->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%');
                     $q->orWhere('alias', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('miller', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('email', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('warehouse', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('email', 'LIKE', '%' . $term . '%');
+                });
+            });
+            $query->orWhereHas('buyer', function($q) use ($term) {
+                $q->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%');
+                    $q->orWhere('email', 'LIKE', '%' . $term . '%');
                 });
             });
             $query->orWhereHas('coffeeSpecies', function($q) use ($term) {
@@ -277,6 +293,7 @@ class TraceabilityController extends Controller
         $coffee_milling_types = MillingType::orderBy('id', 'asc')->get();
         // $movement_permits = MovementPermit::orderBy('id', 'asc')->get();
         $mill_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->where('used',false)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
+        // $mill_movement_permits = MovementPermit::with('issuingBody')->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {
             $query->where('user_id', $mCurrentUser->id);
         })->where('type_id',4)->where('status_id', 5)->orderBy('created_at', 'desc')->get();//CountyApproved
         $warehouse_movement_permits = MovementPermit::with('issuingBody')->where('issuing_body_id', 2)->where('used',false)->when($mCurrentUser->role_id!=1, function($query) use($mCurrentUser) {

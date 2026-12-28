@@ -26,6 +26,9 @@ return new class extends Migration
             $table->text('bulk_outturn_number')->nullable();
             $table->text('remarks')->nullable();
             $table->integer('status_id')->default(1);
+            $table->uuid('miller_id')->nullable();
+            $table->uuid('warehouse_id')->nullable();
+            $table->uuid('buyer_id')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

@@ -44,6 +44,9 @@ class Traceability extends Model
         'coffee_form_id',
         'stage_id',
         'weight',
+        'miller_id',
+        'warehouse_id',
+        'buyer_id',
 
         // Others
         'outturn_number',
@@ -55,6 +58,13 @@ class Traceability extends Model
         'updated_at',
     ];
 
+
+    /**
+     * stage
+     */
+    public function stage(){
+        return $this->belongsTo(TraceabilityStage::class, 'stage_id', 'id');
+    }
 
     /**
      * grower
@@ -71,10 +81,24 @@ class Traceability extends Model
     }
 
     /**
-     * stage
+     * miller
      */
-    public function stage(){
-        return $this->belongsTo(TraceabilityStage::class, 'stage_id', 'id');
+    public function miller(){
+        return $this->hasOne(User::class, 'id', 'miller_id');
+    }
+
+    /**
+     * warehouse
+     */
+    public function warehouse(){
+        return $this->hasOne(User::class, 'id', 'warehouse_id');
+    }
+
+    /**
+     * buyer
+     */
+    public function buyer(){
+        return $this->hasOne(User::class, 'id', 'buyer_id');
     }
 
     /**
@@ -88,7 +112,6 @@ class Traceability extends Model
      * batch
      */
     public function batch(){
-        // return $this->hasOne(CoffeeBatch::class, 'operation_id', 'id');
         return $this->hasOne(CoffeeBatch::class, 'traceability_id', 'id');
     }
 
